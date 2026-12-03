@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "../styles.css";
+import "../fonts.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://blog-five-kappa-73.vercel.app"),
