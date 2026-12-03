@@ -1,3 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap");
-
-/* The existing styles use these families for body copy, headings and metadata. */
+/* Fieldnotes uses DM Sans, DM Mono, and Fraunces from Google Fonts.
+   The font stylesheet is linked in app/layout.tsx so it is fetched by browsers,
+   not during the production build. */
