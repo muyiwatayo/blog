@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
 import type { Post } from "@/lib/types";
 import { formatDate } from "@/lib/types";
 
@@ -10,17 +13,42 @@ type PostCardProps = {
 };
 
 export function PostCard({ post, saved = false, onSave }: PostCardProps) {
+  const [coverFailed, setCoverFailed] = useState(false);
+  const hasCover = Boolean(post.image) && !coverFailed;
+
   return (
     <article className="post-card">
       <Link className="post-card-link" href={`/notes/${post.id}`}>
-        <div className="post-image">
-          <Image
-            fill
-            unoptimized
-            sizes="(max-width: 700px) 100vw, 50vw"
-            src={post.image || "/social-card.svg"}
-            alt={post.image ? `Cover for ${post.title}` : "Fieldnotes cover artwork"}
-          />
+        <div className={`post-image${hasCover ? "" : " post-image-fallback"}`}>
+          {hasCover ? (
+            <Image
+              fill
+              unoptimized
+              sizes="(max-width: 700px) 100vw, 50vw"
+              src={post.image!}
+              alt={`Cover for ${post.title}`}
+              onError={() => setCoverFailed(true)}
+            />
+          ) : (
+            <div
+              aria-label="Cover image unavailable"
+              role="img"
+              style={{
+                position: "absolute",
+                inset: 0,
+                display: "grid",
+                placeItems: "center",
+                background: "linear-gradient(145deg, #e6efe5, #cddfce)",
+                color: "#173d2d",
+                fontFamily: "Inter, Arial, sans-serif",
+                fontSize: "48px",
+                fontWeight: 700,
+                letterSpacing: "-4px",
+              }}
+            >
+              f.
+            </div>
+          )}
           <span className="post-category">{post.post_type}</span>
         </div>
         <div className="post-card-content">
