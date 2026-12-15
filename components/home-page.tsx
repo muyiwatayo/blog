@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PostCard } from "@/components/post-card";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/components/friend-request-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { HeroArtwork, LogoMark, CoverArt } from "@/components/brand";
 import { useSavedNotes } from "@/hooks/use-saved-notes";
 import { createClient } from "@/lib/supabase/client";
 import { demoPosts } from "@/lib/demo-posts";
@@ -18,15 +19,6 @@ import { getFriendshipStatus, type FriendRequest } from "@/lib/friendships";
 import { POST_TYPES, type Post, type Profile, formatDate } from "@/lib/types";
 
 type Writer = Profile & { postCount: number };
-
-const guideAnswers: Record<string, string> = {
-  "How do I publish?":
-    "Create a free account, open your studio, and choose “Write a note.” Add a cover image if you have one, then publish when it feels ready.",
-  "What can I share?":
-    "Essays, poems, stories, novel chapters, letters, and birthday specials all have a place here.",
-  "Can I add a photo?":
-    "Yes. Your studio accepts JPEG, PNG, or WebP covers up to 5 MB.",
-};
 
 export function HomePage() {
   const router = useRouter();
@@ -40,13 +32,6 @@ export function HomePage() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [friendActionId, setFriendActionId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [email, setEmail] = useState("");
-  const [subscribing, setSubscribing] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const [guideAnswer, setGuideAnswer] = useState(
-    "Hello. I’m the Fieldnotes guide. Ask me about publishing or finding something to read.",
-  );
   const { savedIds, toggleSaved: updateSaved } = useSavedNotes();
 
   useEffect(() => {
@@ -142,24 +127,6 @@ export function HomePage() {
     }
   }
 
-  async function subscribe(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubscribing(true);
-    setNotice("");
-    try {
-      const { error } = await createClient().rpc("subscribe_to_monthly_digest", {
-        p_email: email.trim().toLowerCase(),
-      });
-      if (error) throw error;
-      setSubscribed(true);
-      setEmail("");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Your subscription could not be saved.");
-    } finally {
-      setSubscribing(false);
-    }
-  }
-
   async function handleFriendAction(
     writerId: string,
     action: FriendRequestAction,
@@ -243,53 +210,26 @@ export function HomePage() {
       <main id="top">
         <section className="hero-section">
           <div className="hero-copy">
-            <p className="eyebrow">A publication made by its readers</p>
-            <h1>Stories that bring us a little closer.</h1>
+            <LogoMark className="hero-mark" size={46} />
+            <p className="eyebrow">A reader-supported publication</p>
+            <h1>Quire</h1>
             <p className="hero-intro">
-              Read something thoughtful, meet its writer, or share a story of
-              your own. Essays, poems, letters and birthday tributes all belong
-              here.
+              Essays, poems, letters and stories written by hand and read slowly.
+              Meet the writer behind every note, then make a quiet space for your
+              own words.
             </p>
             <div className="hero-actions">
               <a className="home-primary-link" href="#notes">
-                Browse the writing
+                Start reading
               </a>
               <Link className="home-secondary-link" href="/sign-up">
-                Write a story
+                Write with us
               </Link>
             </div>
           </div>
-          <aside className="hero-note" aria-label="A featured Fieldnotes story">
-            {featured?.image ? (
-              <Image
-                className="hero-feature-image"
-                fill
-                unoptimized
-                sizes="(max-width: 760px) 100vw, 52vw"
-                src={featured.image}
-                alt={`Cover for ${featured.title}`}
-              />
-            ) : (
-              <div className="hero-feature-placeholder" aria-hidden="true">
-                <span>f.</span>
-                <small>FIELDNOTES · WRITE WHAT STAYS</small>
-              </div>
-            )}
-            <div className="hero-feature-shade" />
-            <div className="hero-feature-copy">
-              <p className="eyebrow">
-                {featured ? `${featured.post_type} · From the library` : "A space for your words"}
-              </p>
-              <h2>{featured?.title || "Your next favorite story is waiting."}</h2>
-              <p>{featured?.excerpt || "Read a little. Write a little. Leave room for good stories."}</p>
-            </div>
-            <Link
-              className="hero-feature-link"
-              href={featured ? `/notes/${featured.id}` : "/sign-up"}
-            >
-              {featured ? "Read this story" : "Start writing"} <span aria-hidden="true">↗</span>
-            </Link>
-          </aside>
+          <div className="hero-art" aria-hidden="true">
+            <HeroArtwork />
+          </div>
         </section>
 
         <section className="featured-section" id="notes">
@@ -308,15 +248,19 @@ export function HomePage() {
                 href={`/notes/${featured.id}`}
                 aria-label={`Read ${featured.title}`}
               >
-                <Image
-                  fill
-                  unoptimized
-                  loading="eager"
-                  sizes="(max-width: 700px) 100vw, 55vw"
-                  src={featured.image || "/social-card.svg"}
-                  alt={featured.image ? `Cover for ${featured.title}` : "Fieldnotes cover artwork"}
-                />
-                <span className="image-label">{featured.post_type} / Fieldnotes</span>
+                {featured.image ? (
+                  <Image
+                    fill
+                    unoptimized
+                    loading="eager"
+                    sizes="(max-width: 700px) 100vw, 55vw"
+                    src={featured.image}
+                    alt={`Cover for ${featured.title}`}
+                  />
+                ) : (
+                  <CoverArt className="featured-cover-art" type={featured.post_type} />
+                )}
+                <span className="image-label">{featured.post_type} / Quire</span>
               </Link>
               <div className="featured-content">
                 <p className="post-meta">
@@ -429,11 +373,11 @@ export function HomePage() {
             ✳
           </div>
           <div>
-            <p className="eyebrow">About Fieldnotes</p>
+            <p className="eyebrow">About Quire</p>
             <h2>A little more room to think.</h2>
           </div>
           <p>
-            Fieldnotes is a community publication for personal essays, poems,
+            Quire is a community publication for personal essays, poems,
             stories and notes worth keeping. Read what others have written, or
             make a quiet space for your own words.
           </p>
@@ -481,7 +425,7 @@ export function HomePage() {
                       </div>
                     </div>
                     <p className="writer-card-bio">
-                      {writer.bio || "A Fieldnotes writer making room for good ideas."}
+                      {writer.bio || "A Quire writer making room for good ideas."}
                     </p>
                     <div className="writer-card-footer">
                       <Link href={`/writers/${writer.id}`}>Read their notes ↗</Link>
@@ -507,67 +451,8 @@ export function HomePage() {
           )}
         </section>
 
-        <section className="newsletter-section" id="newsletter">
-          <div>
-            <p className="eyebrow">The monthly letter</p>
-            <h2>A short note from Fieldnotes, once a month.</h2>
-          </div>
-          <form onSubmit={subscribe}>
-            <label htmlFor="newsletter-email">Your email address</label>
-            <div className="email-row">
-              <input
-                id="newsletter-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-              <button type="submit" disabled={subscribing || subscribed}>
-                {subscribed ? "You’re on the list" : subscribing ? "Saving…" : "Subscribe"}
-                {!subscribed && !subscribing ? <span aria-hidden="true">→</span> : null}
-              </button>
-            </div>
-            <small aria-live="polite">
-              {subscribed
-                ? "You’re on the list. Look out for a thoughtful note."
-                : "One monthly digest of new writing. Unsubscribe whenever you like."}
-            </small>
-          </form>
-        </section>
       </main>
       <SiteFooter />
-      <button
-        className="chat-trigger"
-        type="button"
-        aria-expanded={guideOpen}
-        onClick={() => setGuideOpen((open) => !open)}
-      >
-        <span className="status-dot" />
-        Ask the guide
-      </button>
-      {guideOpen ? (
-        <aside className="chat-panel" aria-label="Fieldnotes guide">
-          <div className="chat-header">
-            <span>Fieldnotes guide</span>
-            <button type="button" onClick={() => setGuideOpen(false)} aria-label="Close guide">
-              ×
-            </button>
-          </div>
-          <p className="guide-answer" aria-live="polite">
-            {guideAnswer}
-          </p>
-          <div className="suggestions">
-            {Object.entries(guideAnswers).map(([question, answer]) => (
-              <button key={question} type="button" onClick={() => setGuideAnswer(answer)}>
-                {question}
-              </button>
-            ))}
-          </div>
-        </aside>
-      ) : null}
       {notice ? (
         <div className="data-notice" role="status">
           {notice}

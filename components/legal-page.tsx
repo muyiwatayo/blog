@@ -21,10 +21,10 @@ export function LegalPage({
       <SiteHeader />
       <main className="legal-page">
         <Link className="back-link" href="/">
-          ← Back to Fieldnotes
+          ← Back to Quire
         </Link>
         <header className="legal-heading">
-          <p className="eyebrow">Fieldnotes policies</p>
+          <p className="eyebrow">Quire policies</p>
           <h1>{title}</h1>
           <p>{introduction}</p>
           <small>Last updated November 2, 2026</small>

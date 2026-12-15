@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1b191a"/>
-  <circle cx="388" cy="120" r="88" fill="#a83245"/>
-  <path d="M145 118h214v276H145z" fill="#f7f5f3" transform="rotate(-7 252 256)"/>
-  <text x="160" y="255" fill="#1b191a" font-family="serif" font-size="54" font-weight="600">FIELD</text>
-  <text x="160" y="315" fill="#a83245" font-family="serif" font-size="54" font-weight="600">NOTES</text>
+  <rect width="512" height="512" rx="116" fill="#4f46e5"/>
+  <path d="M150 118h148l64 64v212a22 22 0 0 1-22 22H150a22 22 0 0 1-22-22V140a22 22 0 0 1 22-22Z" fill="#ffffff"/>
+  <path d="M298 118v42a22 22 0 0 0 22 22h42Z" fill="#c7d2fe"/>
+  <path d="M172 268c34-26 66 26 100 0s66 26 100 0" stroke="#4f46e5" stroke-width="24" stroke-linecap="round" fill="none"/>
+  <path d="M172 344c34-26 66 26 100 0s66 26 100 0" stroke="#4f46e5" stroke-width="24" stroke-linecap="round" fill="none"/>
 </svg>

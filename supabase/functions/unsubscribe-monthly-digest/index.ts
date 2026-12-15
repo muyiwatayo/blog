@@ -15,7 +15,7 @@ function page(message: string, status: number) {
   }
 
   return new Response(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fieldnotes email preferences</title><body style="margin:0;background:#f7f5f3;color:#1b191a;font:16px/1.6 Arial,sans-serif"><main style="max-width:560px;margin:12vh auto;padding:32px"><p style="color:#a83245;font-size:12px;letter-spacing:2px;text-transform:uppercase">Fieldnotes</p><h1 style="font:500 36px/1.1 Georgia,serif">Email preferences</h1><p>${message}</p><a style="color:#a83245" href="${siteUrl}">Return to Fieldnotes</a></main></body></html>`,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quire email preferences</title><body style="margin:0;background:#f7f5f3;color:#1b191a;font:16px/1.6 Arial,sans-serif"><main style="max-width:560px;margin:12vh auto;padding:32px"><p style="color:#a83245;font-size:12px;letter-spacing:2px;text-transform:uppercase">Quire</p><h1 style="font:500 36px/1.1 Georgia,serif">Email preferences</h1><p>${message}</p><a style="color:#a83245" href="${siteUrl}">Return to Quire</a></main></body></html>`,
     {
       status,
       headers: {
@@ -79,5 +79,5 @@ Deno.serve(async (request) => {
     if (!subscriber) return page("This unsubscribe link is invalid or has expired.", 404);
   }
 
-  return page("You’re unsubscribed from the Fieldnotes monthly digest.", 200);
+  return page("You’re unsubscribed from the Quire monthly digest.", 200);
 });

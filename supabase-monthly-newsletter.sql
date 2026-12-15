@@ -7,12 +7,12 @@ create extension if not exists pg_net with schema "extensions";
 select vault.create_secret(
   'https://YOUR_PROJECT_REF.supabase.co',
   'fieldnotes_project_url',
-  'Fieldnotes project URL for the monthly newsletter cron'
+  'Quire project URL for the monthly newsletter cron'
 );
 select vault.create_secret(
   'REPLACE_WITH_A_LONG_RANDOM_SECRET',
   'fieldnotes_monthly_digest_cron_secret',
-  'Bearer token for the Fieldnotes monthly digest Edge Function'
+  'Bearer token for the Quire monthly digest Edge Function'
 );
 
 -- Remove a prior schedule with this name before recreating it.

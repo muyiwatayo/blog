@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { CoverArt } from "@/components/brand";
 import type { Post } from "@/lib/types";
 import { formatDate } from "@/lib/types";
 
@@ -30,24 +31,7 @@ export function PostCard({ post, saved = false, onSave }: PostCardProps) {
               onError={() => setCoverFailed(true)}
             />
           ) : (
-            <div
-              aria-label="Cover image unavailable"
-              role="img"
-              style={{
-                position: "absolute",
-                inset: 0,
-                display: "grid",
-                placeItems: "center",
-                background: "linear-gradient(145deg, #e6efe5, #cddfce)",
-                color: "#173d2d",
-                fontFamily: "Inter, Arial, sans-serif",
-                fontSize: "48px",
-                fontWeight: 700,
-                letterSpacing: "-4px",
-              }}
-            >
-              f.
-            </div>
+            <CoverArt className="post-cover-art" type={post.post_type} />
           )}
           <span className="post-category">{post.post_type}</span>
         </div>

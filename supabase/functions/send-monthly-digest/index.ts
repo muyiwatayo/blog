@@ -39,7 +39,7 @@ function buildEmail(
     )
     .join("");
 
-  return `<!doctype html><html lang="en"><body style="margin:0;background:#f7f5f3;color:#1b191a;font:16px/1.6 Arial,sans-serif"><main style="max-width:620px;margin:0 auto;padding:36px 24px"><p style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#71696a">Fieldnotes · Monthly digest</p><h1 style="font:500 36px/1.1 Georgia,serif">A month in Fieldnotes</h1><p style="color:#71696a">${escapeHtml(monthLabel)} — a few new notes worth keeping.</p><ul style="padding:0;list-style:none">${postList}</ul><p style="border-top:1px solid #ded9d8;padding-top:20px;color:#71696a">Read the library at <a href="${siteUrl}" style="color:#a83245">Fieldnotes</a>.</p><p style="font-size:12px;color:#71696a">You’re receiving this because you subscribed to Fieldnotes. <a href="${unsubscribeUrl}" style="color:#a83245">Unsubscribe</a>.</p></main></body></html>`;
+  return `<!doctype html><html lang="en"><body style="margin:0;background:#f7f5f3;color:#1b191a;font:16px/1.6 Arial,sans-serif"><main style="max-width:620px;margin:0 auto;padding:36px 24px"><p style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#71696a">Quire · Monthly digest</p><h1 style="font:500 36px/1.1 Georgia,serif">A month in Quire</h1><p style="color:#71696a">${escapeHtml(monthLabel)} — a few new notes worth keeping.</p><ul style="padding:0;list-style:none">${postList}</ul><p style="border-top:1px solid #ded9d8;padding-top:20px;color:#71696a">Read the library at <a href="${siteUrl}" style="color:#a83245">Quire</a>.</p><p style="font-size:12px;color:#71696a">You’re receiving this because you subscribed to Quire. <a href="${unsubscribeUrl}" style="color:#a83245">Unsubscribe</a>.</p></main></body></html>`;
 }
 
 Deno.serve(async (request) => {
@@ -177,7 +177,7 @@ Deno.serve(async (request) => {
               body: JSON.stringify({
                 from: fromEmail,
                 to: [subscriber.email],
-                subject: `A month in Fieldnotes — ${monthLabel}`,
+                subject: `A month in Quire — ${monthLabel}`,
                 html: buildEmail(notes, siteUrl, monthLabel, unsubscribeUrl),
                 headers: {
                   "List-Unsubscribe": `<${unsubscribeUrl}>`,

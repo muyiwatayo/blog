@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f3ed">
   <link rel="icon" href="icon.svg">
-  <title>Writer · Fieldnotes</title>
-  <meta name="description" content="Writer profile on Fieldnotes.">
+  <title>Writer · Quire</title>
+  <meta name="description" content="Writer profile on Quire.">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="substack.css">
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -88,7 +89,7 @@
       const initials = name.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
       const color    = badgeColor(profileId);
 
-      document.title = `${name} · Fieldnotes`;
+      document.title = `${name} · Quire`;
 
       document.getElementById('profileRoot').innerHTML = `
         <div class="app-shell">
@@ -115,7 +116,7 @@
                 <div class="profile-avatar-xl" style="background:${color}">${esc(initials)}</div>
 
                 <div class="profile-hero-copy">
-                  <p class="eyebrow">Writer on Fieldnotes</p>
+                  <p class="eyebrow">Writer on Quire</p>
                   <h1 class="profile-name">${esc(name)}</h1>
                   ${bio ? `<p class="profile-bio">${esc(bio)}</p>` : ''}
                   ${website
@@ -249,7 +250,7 @@
             </div>
             ${post.image
               ? `<div class="reader-share-card" style="background-image:url('${esc(post.image)}')">
-                   <div><span>${esc(post.post_type||'Essay')} / Fieldnotes</span><strong>${esc(post.title)}</strong><small>By ${esc(post.author)}</small></div>
+                   <div><span>${esc(post.post_type||'Essay')} / Quire</span><strong>${esc(post.title)}</strong><small>By ${esc(post.author)}</small></div>
                  </div>`
               : ''
             }

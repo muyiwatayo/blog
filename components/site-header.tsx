@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { SocialLinks } from "@/components/social-links";
+import { LogoMark } from "@/components/brand";
 
 type SiteHeaderProps = { authMode?: "sign-in" | "sign-up" };
 
@@ -53,37 +54,47 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
   return (
     <>
       <header className={`site-header${hasScrolled ? " is-scrolled" : ""}`}>
-        <button
-          className={`menu-toggle${menuOpen ? " is-open" : ""}`}
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="site-menu"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span />
-          <span />
-          <span className="menu-label">{menuOpen ? "Close" : "Menu"}</span>
-        </button>
-        <Link className="wordmark" href="/" aria-label="Fieldnotes home" onClick={closeMenu}>
-          <svg className="wordmark-home-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="m3.75 10.5 8.25-7 8.25 7v9.75h-6v-6h-4.5v6h-6V10.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-          </svg>
-          <span className="wordmark-label"><span>Field</span>notes<span className="wordmark-dot">.</span></span>
-        </Link>
-        <div className="header-actions">
-          <Link
-            className="account-trigger"
-            href={signedIn ? "/dashboard" : authMode === "sign-in" ? "/sign-up" : "/sign-in"}
-          >
-            {signedIn ? "Your studio" : authMode === "sign-in" ? "Create account" : "Sign in"}
+        <div className="header-inner">
+          <Link className="wordmark" href="/" aria-label="Quire home" onClick={closeMenu}>
+            <LogoMark className="wordmark-home-icon" size={26} />
+            <span className="wordmark-label">
+              Quire<span className="wordmark-dot">.</span>
+            </span>
           </Link>
-          {!authMode ? (
-            <Link className="header-write-link" href={signedIn ? "/dashboard" : "/sign-up"}>
-              {signedIn ? "Write a story" : "Join Fieldnotes"}
+
+          <nav className="header-nav" aria-label="Sections">
+            <Link href="/#notes">Latest</Link>
+            <Link href="/#writers">Writers</Link>
+            <Link href="/#about">About</Link>
+          </nav>
+
+          <div className="header-actions">
+            <Link
+              className="account-trigger"
+              href={signedIn ? "/dashboard" : authMode === "sign-in" ? "/sign-up" : "/sign-in"}
+            >
+              {signedIn ? "Your studio" : authMode === "sign-in" ? "Create account" : "Sign in"}
             </Link>
-          ) : null}
+            {!authMode ? (
+              <Link className="header-write-link" href={signedIn ? "/dashboard" : "/sign-up"}>
+                Write
+              </Link>
+            ) : null}
+            <button
+              className={`menu-toggle${menuOpen ? " is-open" : ""}`}
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span />
+              <span />
+              <span className="menu-label">{menuOpen ? "Close" : "Menu"}</span>
+            </button>
+          </div>
         </div>
+
         {menuOpen ? (
           <nav className="site-menu" id="site-menu" aria-label="Main navigation">
             <div className="site-menu-intro">
@@ -91,10 +102,10 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
               <p>Good words. Good company. Room to breathe.</p>
             </div>
             <div className="site-menu-links">
-              <Link href="/#notes" onClick={closeMenu}><span>Read the library</span><span aria-hidden="true">↗</span></Link>
+              <Link href="/#notes" onClick={closeMenu}><span>Latest writing</span><span aria-hidden="true">↗</span></Link>
               <Link href="/#writers" onClick={closeMenu}><span>Meet the writers</span><span aria-hidden="true">↗</span></Link>
-              <Link href="/#about" onClick={closeMenu}><span>About Fieldnotes</span><span aria-hidden="true">↗</span></Link>
-              <Link href="/#newsletter" onClick={closeMenu}><span>The monthly letter</span><span aria-hidden="true">↗</span></Link>
+              <Link href="/#about" onClick={closeMenu}><span>About Quire</span><span aria-hidden="true">↗</span></Link>
+              <Link href="/sign-up" onClick={closeMenu}><span>Start writing</span><span aria-hidden="true">↗</span></Link>
               {signedIn ? (
                 <>
                   <Link href="/messages" onClick={closeMenu}><span>Your messages</span><span aria-hidden="true">↗</span></Link>
@@ -108,7 +119,7 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
                 {signedIn ? "Open your studio" : "Become a writer"} <span aria-hidden="true">↗</span>
               </Link>
             </div>
-            <section className="site-menu-tools" aria-label="Find Fieldnotes online">
+            <section className="site-menu-tools" aria-label="Find Quire online">
               <SocialLinks placement="menu" />
             </section>
           </nav>

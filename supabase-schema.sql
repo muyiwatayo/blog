@@ -264,7 +264,7 @@ create policy "Users can update their own profile"
   using (auth.uid() = id);
 
 -- Keep any existing follows table untouched for compatibility with older data.
--- Fieldnotes now uses mutual friend requests instead of one-way follows.
+-- Quire now uses mutual friend requests instead of one-way follows.
 create table if not exists public.friend_requests (
   id uuid primary key default gen_random_uuid(),
   requester_id uuid not null references auth.users(id) on delete cascade,

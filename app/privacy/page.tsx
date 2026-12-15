@@ -3,14 +3,14 @@ import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What Fieldnotes stores and how information is used.",
+  description: "What Quire stores and how information is used.",
 };
 
 export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy"
-      introduction="Fieldnotes uses account and writing information to run profiles, conversations, and the monthly digest."
+      introduction="Quire uses account and writing information to run profiles, conversations, and the monthly digest."
       sections={[
         {
           title: "Information you provide",
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           title: "How information is used",
           paragraphs: [
             "Information is used to authenticate accounts, display profiles and published notes, store profile and message images, manage friend and message requests, deliver messages, and send the monthly digest you requested.",
-            "Fieldnotes relies on service providers for hosting, authentication, database and image storage, and email delivery. Information needed to provide those services is processed by those providers.",
+            "Quire relies on service providers for hosting, authentication, database and image storage, and email delivery. Information needed to provide those services is processed by those providers.",
           ],
         },
         {

@@ -248,7 +248,7 @@ export function WriterProfile({ id }: { id: string }) {
                   )}
                 </div>
                 <div className="profile-hero-copy">
-                  <p className="eyebrow">Writer on Fieldnotes</p>
+                  <p className="eyebrow">Writer on Quire</p>
                   <h1 className="profile-name">{name}</h1>
                   {data.profile.bio ? <p className="profile-bio">{data.profile.bio}</p> : null}
                   {website ? (

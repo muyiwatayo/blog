@@ -1,6 +1,6 @@
-# Fieldnotes
+# Quire
 
-Fieldnotes is a Next.js App Router application with TypeScript, React, and
+Quire is a Next.js App Router application with TypeScript, React, and
 Supabase for authentication, posts, writer profiles, friend requests, subscriptions,
 and public cover-image storage.
 
@@ -57,7 +57,7 @@ and enter:
 - Username: `resend`
 - Password: your Resend API key
 - Sender email: an address on your verified domain
-- Sender name: `Fieldnotes`
+- Sender name: `Quire`
 
 Save and test by requesting a new confirmation email. Keep the Resend key in
 Supabase's SMTP password field; do not put it in frontend code, a `NEXT_PUBLIC_`
@@ -76,12 +76,12 @@ notes remain public on writer pages; friendships do not hide or unlock posts.
 Existing `follows` data is left untouched for compatibility but is no longer
 used by the app.
 
-## Install Fieldnotes
+## Install Quire
 
 The site includes a web app manifest, PNG home-screen icons, an offline page, and a
 service worker. Deploy it over HTTPS, then open the header menu and choose
-**Install Fieldnotes**.
-On iPhone or iPad, open Fieldnotes in Safari, tap **Share**, then **Add to Home
+**Install Quire**.
+On iPhone or iPad, open Quire in Safari, tap **Share**, then **Add to Home
 Screen**. The install control also shows these steps when the browser does not
 offer a native install prompt. The offline page is available after the app shell
 has been visited once; writing and account actions still require a connection.
@@ -100,7 +100,7 @@ supabase login
 supabase link --project-ref YOUR_PROJECT_REF
 supabase functions deploy send-monthly-digest --no-verify-jwt
 supabase functions deploy unsubscribe-monthly-digest --no-verify-jwt
-supabase secrets set MONTHLY_DIGEST_CRON_SECRET=replace-with-the-same-long-random-token RESEND_API_KEY=re_xxx RESEND_FROM_EMAIL="Fieldnotes <hello@your-verified-domain.com>" SITE_URL=https://your-domain.com
+supabase secrets set MONTHLY_DIGEST_CRON_SECRET=replace-with-the-same-long-random-token RESEND_API_KEY=re_xxx RESEND_FROM_EMAIL="Quire <hello@your-verified-domain.com>" SITE_URL=https://your-domain.com
 ```
 
 Use the project reference from the same Supabase project as

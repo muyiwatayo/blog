@@ -870,7 +870,26 @@ export function Dashboard() {
                 )}
               </div>
               <div className="dashboard-profile-info">
-                <p className="eyebrow">Your writer page</p>
+                <div className="dashboard-eyebrow-row">
+                  <Link className="dashboard-home-button" href="/" aria-label="Back to the home page">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="13"
+                      height="13"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M3.5 10.8 12 3.6l8.5 7.2" />
+                      <path d="M6 9.9V20.4h12V9.9" />
+                    </svg>
+                    <span>Home</span>
+                  </Link>
+                  <p className="eyebrow">Your writer page</p>
+                </div>
                 <div className="dashboard-profile-name">
                   <h1>{displayName}</h1>
                   <button className="dashboard-home" type="button" onClick={openProfileEditor}>
@@ -933,7 +952,7 @@ export function Dashboard() {
               </div>
               <div className="dashboard-friend-list">
                 {data.requestProfiles.map((requestProfile) => {
-                  const name = requestProfile.display_name || "Fieldnotes writer";
+                  const name = requestProfile.display_name || "Quire writer";
                   return (
                     <article className="dashboard-friend-row" key={requestProfile.id}>
                       <Link
@@ -1308,7 +1327,7 @@ export function Dashboard() {
                   <h3>{activeTab === "published" ? "Your first post starts here." : "No drafts yet."}</h3>
                   <p>
                     {activeTab === "published"
-                      ? "Share a story, letter or birthday tribute with the Fieldnotes community."
+                      ? "Share a story, letter or birthday tribute with the Quire community."
                       : "Save a work in progress privately and return to it when you are ready."}
                   </p>
                   <button className="text-link" type="button" onClick={openComposer}>

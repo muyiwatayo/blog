@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { CoverArt } from "@/components/brand";
 import { createClient } from "@/lib/supabase/client";
 import { demoPosts } from "@/lib/demo-posts";
 import { useSavedNotes } from "@/hooks/use-saved-notes";
@@ -75,7 +76,7 @@ export function NotePage({ id }: { id: string }) {
       if (navigator.share) {
         await navigator.share({
           title: post.title,
-          text: `${post.title} by ${post.author} on Fieldnotes`,
+          text: `${post.title} by ${post.author} on Quire`,
           url,
         });
       } else {
@@ -119,7 +120,9 @@ export function NotePage({ id }: { id: string }) {
                 unoptimized
                 priority
               />
-            ) : null}
+            ) : (
+              <CoverArt className="note-cover-art" type={post.post_type} />
+            )}
             <p className="eyebrow">{post.post_type} · {post.category}</p>
             <h1>{post.title}</h1>
             <p className="note-excerpt">{post.excerpt}</p>

@@ -126,7 +126,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         <div className="auth-layout">
           <section className="auth-card" aria-labelledby="auth-title">
             <p className="eyebrow">{signingUp ? "Create your account" : "Welcome back"}</p>
-            <h1 id="auth-title">{signingUp ? "Join Fieldnotes" : "Sign in to Fieldnotes"}</h1>
+            <h1 id="auth-title">{signingUp ? "Join Quire" : "Sign in to Quire"}</h1>
             <p className="auth-lede">
               {signingUp
                 ? "Your account gives you a place to share and manage your stories."
@@ -219,7 +219,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               Continue with Google
             </button>
             <p className="auth-switch">
-              {signingUp ? "Already have an account?" : "New to Fieldnotes?"}{" "}
+              {signingUp ? "Already have an account?" : "New to Quire?"}{" "}
               <Link href={signingUp ? "/sign-in" : "/sign-up"} onClick={switchMode}>
                 {signingUp ? "Sign in" : "Create an account"}
               </Link>

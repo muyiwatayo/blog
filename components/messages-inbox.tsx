@@ -36,7 +36,7 @@ function messageError(error: unknown, fallback: string) {
     error instanceof TypeError ||
     (error instanceof Error && /failed to fetch|network request failed/i.test(error.message))
   ) {
-    return "Could not reach Fieldnotes. Check your connection and try again.";
+    return "Could not reach Quire. Check your connection and try again.";
   }
 
   if (typeof error === "object" && error !== null && "message" in error) {
@@ -499,7 +499,7 @@ export function MessagesInbox() {
                           )}
                         </span>
                         <span className="messages-thread-copy">
-                          <strong>{person?.display_name || "Fieldnotes writer"}</strong>
+                          <strong>{person?.display_name || "Quire writer"}</strong>
                           <small>
                             {pendingIncoming ? "Message request" : last?.body || (last?.attachment_path ? "Image" : "No messages yet")}
                           </small>
@@ -529,7 +529,7 @@ export function MessagesInbox() {
                           getInitials(person.display_name || "Writer")
                         )}
                       </span>
-                      <span>{person.display_name || "Fieldnotes writer"}</span>
+                      <span>{person.display_name || "Quire writer"}</span>
                     </button>
                   ))
                 ) : (
@@ -550,7 +550,7 @@ export function MessagesInbox() {
                       )}
                     </span>
                     <div>
-                      <strong>{selectedPerson.display_name || "Fieldnotes writer"}</strong>
+                      <strong>{selectedPerson.display_name || "Quire writer"}</strong>
                       <small>
                         {selectedThread?.status === "accepted"
                           ? "Conversation"
@@ -672,7 +672,7 @@ export function MessagesInbox() {
                 </>
               ) : (
                 <div className="messages-welcome">
-                  <p className="eyebrow">Fieldnotes inbox</p>
+                  <p className="eyebrow">Quire inbox</p>
                   <h2>A note is a good way to begin.</h2>
                   <p>Choose a writer to send a private message request. They decide whether to open the conversation.</p>
                 </div>

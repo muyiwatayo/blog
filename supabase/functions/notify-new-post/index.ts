@@ -100,7 +100,7 @@ Deno.serve(async (request) => {
     const postUrl = new URL(`/notes/${post.id}`, siteUrl).toString()
     const emailHtml = `
       <div style="font-family: Georgia, serif; color: #273a34; max-width: 560px; margin: 0 auto; padding: 20px;">
-        <p style="font-family: monospace; text-transform: uppercase; letter-spacing: 2px; color: #687a72; font-size: 11px">Fieldnotes / ${escapeHtml(post.post_type || 'Note')}</p>
+        <p style="font-family: monospace; text-transform: uppercase; letter-spacing: 2px; color: #687a72; font-size: 11px">Quire / ${escapeHtml(post.post_type || 'Note')}</p>
         <h1 style="font-weight: 500; font-size: 32px; line-height: 1.1; margin: 16px 0;">${escapeHtml(post.title)}</h1>
         <p style="font-size: 16px; line-height: 1.6; color: #333;">${escapeHtml(post.excerpt)}</p>
         <p style="font-family: monospace; font-size: 12px; color: #687a72; margin-bottom: 24px;">By ${escapeHtml(post.author)}</p>
@@ -121,7 +121,7 @@ Deno.serve(async (request) => {
           body: JSON.stringify({
             from: fromEmail,
             to: [email],
-            subject: `New ${post.post_type || 'note'} on Fieldnotes: ${post.title}`,
+            subject: `New ${post.post_type || 'note'} on Quire: ${post.title}`,
             html: emailHtml,
           }),
         })

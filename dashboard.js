@@ -223,7 +223,7 @@ function openDashboardComposer(user) {
         </label>
         <p id="composeMsg" class="form-message"></p>
         <div class="composer-footer">
-          <span>Published live to Fieldnotes.</span>
+          <span>Published live to Quire.</span>
           <button class="publish-button" type="submit">Publish <span>↗</span></button>
         </div>
       </form>
