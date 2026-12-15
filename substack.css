@@ -1831,14 +1831,25 @@ h4 {
     display: none;
   }
 
-  .footer-main {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .footer-main,
+  .home-shell .footer-main,
+  .site-footer > .footer-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 34px 44px;
   }
 
-  .footer-navigation {
+  .footer-navigation,
+  .home-shell .footer-navigation {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
+  }
+
+  .footer-contact,
+  .home-shell .footer-contact {
+    grid-column: 1 / -1;
+    justify-items: start;
+    gap: 14px;
   }
 }
 
@@ -2273,6 +2284,19 @@ summary:focus-visible {
   color: var(--ink) !important;
 }
 
+/* sticky header stays white when scrolled (old theme made it dark green) */
+
+.site-header.is-scrolled,
+.home-shell .site-header.is-scrolled,
+.app-shell .site-header.is-scrolled,
+.dashboard-app-shell .site-header.is-scrolled,
+.messages-app-shell .site-header.is-scrolled {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: saturate(180%) blur(14px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(14px) !important;
+  border-bottom-color: var(--line) !important;
+}
+
 /* =========================================================================
    Writer studio: no site footer, plus a small home button
    ========================================================================= */
@@ -2314,4 +2338,151 @@ summary:focus-visible {
   border-color: var(--rust);
   color: var(--rust);
   background: var(--acid);
+}
+
+/* =========================================================================
+   Full-width bars: the header and footer span the whole page while their
+   content stays aligned with the 1440px page shell.
+   ========================================================================= */
+
+.app-shell {
+  max-width: none;
+}
+
+.app-shell > main {
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.header-inner {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 5vw, 56px);
+}
+
+.footer-main,
+.footer-bottom {
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+/* =========================================================================
+   Palette match: the studio, auth and message pages use the same white /
+   indigo scheme as the home page instead of the old green and cream.
+   ========================================================================= */
+
+.dashboard-app-shell,
+.dashboard-app-shell .dashboard-page-shell,
+.dashboard-app-shell .dashboard-profile-header,
+.dashboard-app-shell .dashboard-shell,
+.messages-app-shell,
+.auth-page,
+.auth-page-shell,
+.library-section,
+.profile-hero {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
+
+.app-shell .site-header,
+.dashboard-app-shell .site-header,
+.messages-app-shell .site-header,
+.site-footer,
+.home-shell .site-footer {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: var(--line) !important;
+}
+
+.app-shell .site-header .wordmark,
+.app-shell .site-header .account-trigger,
+.app-shell .site-header .menu-toggle,
+.app-shell .site-header-caption,
+.dashboard-app-shell .wordmark,
+.dashboard-app-shell .account-trigger,
+.dashboard-app-shell .menu-toggle,
+.dashboard-app-shell .site-header-caption,
+.messages-app-shell .wordmark,
+.messages-app-shell .account-trigger,
+.messages-app-shell .menu-toggle,
+.dashboard-app-shell .site-footer .wordmark {
+  color: var(--ink) !important;
+}
+
+.app-shell .site-header .wordmark-dot,
+.dashboard-app-shell .wordmark-dot,
+.messages-app-shell .wordmark-dot {
+  color: var(--rust) !important;
+}
+
+.dashboard-app-shell .site-menu,
+.app-shell .site-header .site-menu,
+.messages-app-shell .site-menu {
+  background: #fff !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+
+.dashboard-app-shell .dashboard-profile-header {
+  border-color: var(--line) !important;
+}
+
+.dashboard-app-shell .dashboard-profile-avatar {
+  border-color: var(--line) !important;
+  outline-color: var(--rust) !important;
+}
+
+/* =========================================================================
+   Buttons: one indigo accent everywhere (the old theme used dark green).
+   ========================================================================= */
+
+.auth-card .auth-submit,
+.auth-page .auth-submit,
+.auth-card .publish-button,
+.dashboard-app-shell .publish-button,
+.profile-editor .publish-button,
+.studio-form .publish-button {
+  background: var(--rust) !important;
+  border-color: var(--rust) !important;
+  color: #fff !important;
+}
+
+.auth-card .auth-submit:hover:not(:disabled),
+.auth-page .auth-submit:hover:not(:disabled),
+.auth-card .publish-button:hover,
+.dashboard-app-shell .publish-button:hover,
+.profile-editor .publish-button:hover {
+  background: #4338ca !important;
+  border-color: #4338ca !important;
+}
+
+.publish-button span {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.google-button {
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  background: #fff !important;
+}
+
+.google-button:hover {
+  border-color: var(--rust) !important;
+}
+
+.auth-switch a,
+.auth-divider span {
+  color: var(--rust) !important;
+}
+
+/* auth page decoration: old gold ring + ghost wordmark → indigo */
+
+.auth-page::before {
+  border-color: rgba(79, 70, 229, 0.2) !important;
+  box-shadow:
+    0 0 0 34px rgba(79, 70, 229, 0.06),
+    0 0 0 92px rgba(79, 70, 229, 0.04) !important;
+}
+
+.auth-page::after {
+  color: rgba(79, 70, 229, 0.07) !important;
 }

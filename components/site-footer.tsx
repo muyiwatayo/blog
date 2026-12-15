@@ -99,7 +99,6 @@ export function SiteFooter() {
             <h2>More</h2>
             <Link href="/terms">Terms of service</Link>
             <Link href="/privacy">Privacy</Link>
-            <Link href="/sign-in">Sign in</Link>
           </nav>
         </div>
 
