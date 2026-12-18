@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { RevealInit } from "@/components/reveal";
 import "../styles.css";
 import "../design-refresh.css";
 import "../substack.css";
@@ -56,7 +57,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <RevealInit />
+      </body>
     </html>
   );
 }

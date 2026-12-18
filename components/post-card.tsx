@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { CoverArt } from "@/components/brand";
+import { coverPhotoFor } from "@/lib/cover-photos";
 import type { Post } from "@/lib/types";
 import { formatDate } from "@/lib/types";
 
@@ -31,7 +31,14 @@ export function PostCard({ post, saved = false, onSave }: PostCardProps) {
               onError={() => setCoverFailed(true)}
             />
           ) : (
-            <CoverArt className="post-cover-art" type={post.post_type} />
+            <Image
+              fill
+              unoptimized
+              className="post-cover-art"
+              sizes="(max-width: 700px) 100vw, 50vw"
+              src={coverPhotoFor(post.post_type, post.title)}
+              alt={`Cover for ${post.title}`}
+            />
           )}
           <span className="post-category">{post.post_type}</span>
         </div>

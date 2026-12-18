@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { CoverArt } from "@/components/brand";
+import { coverPhotoFor } from "@/lib/cover-photos";
 import { createClient } from "@/lib/supabase/client";
 import { demoPosts } from "@/lib/demo-posts";
 import { useSavedNotes } from "@/hooks/use-saved-notes";
@@ -121,7 +121,15 @@ export function NotePage({ id }: { id: string }) {
                 priority
               />
             ) : (
-              <CoverArt className="note-cover-art" type={post.post_type} />
+              <Image
+                className="note-cover note-cover-art"
+                src={coverPhotoFor(post.post_type, post.title)}
+                alt={`Cover for ${post.title}`}
+                width={1200}
+                height={675}
+                unoptimized
+                priority
+              />
             )}
             <p className="eyebrow">{post.post_type} · {post.category}</p>
             <h1>{post.title}</h1>

@@ -11,7 +11,8 @@ import {
 } from "@/components/friend-request-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { HeroArtwork, LogoMark, CoverArt } from "@/components/brand";
+import { LogoMark } from "@/components/brand";
+import { coverPhotoFor } from "@/lib/cover-photos";
 import { useSavedNotes } from "@/hooks/use-saved-notes";
 import { createClient } from "@/lib/supabase/client";
 import { demoPosts } from "@/lib/demo-posts";
@@ -228,7 +229,15 @@ export function HomePage() {
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            <HeroArtwork />
+            <Image
+              fill
+              unoptimized
+              priority
+              className="hero-photo"
+              sizes="(max-width: 900px) 100vw, 1080px"
+              src="/photos/hero.jpg"
+              alt=""
+            />
           </div>
         </section>
 
@@ -258,7 +267,15 @@ export function HomePage() {
                     alt={`Cover for ${featured.title}`}
                   />
                 ) : (
-                  <CoverArt className="featured-cover-art" type={featured.post_type} />
+                  <Image
+                    fill
+                    unoptimized
+                    loading="eager"
+                    className="featured-cover-art"
+                    sizes="(max-width: 700px) 100vw, 55vw"
+                    src={coverPhotoFor(featured.post_type, featured.title)}
+                    alt={`Cover for ${featured.title}`}
+                  />
                 )}
                 <span className="image-label">{featured.post_type} / Quire</span>
               </Link>
