@@ -40,11 +40,29 @@ type DashboardData = {
 
 type DashboardTab = "published" | "drafts";
 
-async function prepareCoverUpload(file: File): Promise<File> {
+/**
+ * Prepare an image for upload without making it look worse than the file the
+ * writer picked:
+ *
+ * - EXIF orientation is honoured, so a phone photo is never stored sideways.
+ * - Files already inside the size budget are uploaded byte-for-byte, so
+ *   nothing is re-encoded (and softened) for no reason.
+ * - Larger files are scaled to `maxEdge` on the long edge with high-quality
+ *   smoothing, and the re-encode is only kept when it is actually smaller
+ *   than the original.
+ */
+async function prepareImageUpload(file: File, maxEdge: number): Promise<File> {
   if (file.size <= 1024 * 1024 || typeof createImageBitmap !== "function") return file;
 
-  const image = await createImageBitmap(file);
-  const scale = Math.min(1, 2560 / Math.max(image.width, image.height));
+  let image: ImageBitmap;
+  try {
+    image = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    // Older engines reject the option; decode without it rather than fail.
+    image = await createImageBitmap(file);
+  }
+
+  const scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(image.width * scale));
   canvas.height = Math.max(1, Math.round(image.height * scale));
@@ -54,13 +72,16 @@ async function prepareCoverUpload(file: File): Promise<File> {
     throw new Error("Your browser could not prepare this image. Try a smaller JPEG, PNG or WebP.");
   }
 
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
+
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/webp", 0.96),
   );
-  if (!blob) throw new Error("Your browser could not prepare this image. Try another image.");
-  if (blob.type !== "image/webp") return file;
+  if (!blob || blob.type !== "image/webp") return file;
+  if (scale === 1 && blob.size >= file.size) return file;
   if (blob.size > MAX_IMAGE_BYTES) {
     throw new Error("This image is still larger than 5 MB after compression. Choose a smaller image.");
   }
@@ -70,6 +91,16 @@ async function prepareCoverUpload(file: File): Promise<File> {
     type: "image/webp",
     lastModified: file.lastModified,
   });
+}
+
+async function prepareCoverUpload(file: File): Promise<File> {
+  return prepareImageUpload(file, 2560);
+}
+
+async function prepareAvatarUpload(file: File): Promise<File> {
+  // Profile photos render at 160px; 1024px keeps them crisp on retina
+  // screens without shipping a multi-megabyte original.
+  return prepareImageUpload(file, 1024);
 }
 
 function getDashboardErrorMessage(error: unknown, fallback: string): string {

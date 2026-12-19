@@ -9,15 +9,15 @@ import { SiteHeader } from "@/components/site-header";
 
 type AuthMode = "sign-in" | "sign-up" | "forgot-password" | "reset-password";
 
-type AuthFormProps = { mode: AuthMode };
+type AuthFormProps = { mode: AuthMode; initialError?: string };
 
-export function AuthForm({ mode }: AuthFormProps) {
+export function AuthForm({ mode, initialError }: AuthFormProps) {
   const router = useRouter();
   const signingUp = mode === "sign-up";
   const forgotMode = mode === "forgot-password";
   const resetMode = mode === "reset-password";
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState(false);
+  const [message, setMessage] = useState(initialError ?? "");
+  const [error, setError] = useState(Boolean(initialError));
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [checkingLink, setCheckingLink] = useState(resetMode);
