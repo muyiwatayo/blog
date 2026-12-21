@@ -41,18 +41,103 @@ type DashboardData = {
 type DashboardTab = "published" | "drafts";
 
 /**
+ * Quality ladder for re-encoded uploads.
+ *
+ * A writer's photograph should never look worse because it passed through the
+ * editor, so the pipeline starts at a quality that is visually
+ * indistinguishable from the source and only steps down when the 5 MB budget
+ * leaves it no choice.
+ */
+const REENCODE_QUALITIES = [0.98, 0.94, 0.9, 0.85, 0.8];
+
+/**
+ * Files at or below this size are uploaded byte-for-byte whenever they already
+ * fit the dimension budget — no decode, no re-encode, no generation loss.
+ */
+const KEEP_ORIGINAL_MAX_BYTES = 3 * 1024 * 1024;
+
+/**
+ * What a writer is allowed to *pick*, as opposed to what ends up stored.
+ *
+ * Modern phones hand over 8–15 MB JPEGs, and the old 5 MB gate rejected those
+ * before the pipeline ever saw them — the one thing a quality-preserving
+ * pipeline should not do. Selection now accepts anything a browser can decode;
+ * the 5 MB Storage budget is enforced afterwards, by scaling rather than by
+ * refusing.
+ */
+const MAX_PICKABLE_BYTES = 30 * 1024 * 1024;
+
+/**
+ * Scale a source image onto a canvas at the target size.
+ *
+ * Dropping straight from (say) 6000px to 2000px in one draw lets the browser
+ * discard detail in a single coarse pass. Halving first and finishing with one
+ * high-quality draw keeps edges clean — the difference between a crisp cover
+ * and a soft one.
+ */
+function drawScaled(
+  context: CanvasRenderingContext2D,
+  source: CanvasImageSource,
+  sourceWidth: number,
+  sourceHeight: number,
+  targetWidth: number,
+  targetHeight: number,
+) {
+  let current: CanvasImageSource = source;
+  let width = sourceWidth;
+  let height = sourceHeight;
+
+  while (width / 2 > targetWidth && height / 2 > targetHeight) {
+    const half = document.createElement("canvas");
+    half.width = Math.max(1, Math.floor(width / 2));
+    half.height = Math.max(1, Math.floor(height / 2));
+    const halfContext = half.getContext("2d");
+    if (!halfContext) break;
+    halfContext.imageSmoothingEnabled = true;
+    halfContext.imageSmoothingQuality = "high";
+    halfContext.drawImage(current, 0, 0, half.width, half.height);
+    current = half;
+    width = half.width;
+    height = half.height;
+  }
+
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(current, 0, 0, targetWidth, targetHeight);
+}
+
+/**
+ * Encode at the highest quality that still fits the byte budget, stepping down
+ * only as far as it must. Returns null when the browser cannot encode WebP.
+ */
+async function encodeWithinBudget(
+  canvas: HTMLCanvasElement,
+  maxBytes: number,
+): Promise<Blob | null> {
+  for (const quality of REENCODE_QUALITIES) {
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/webp", quality),
+    );
+    if (!blob || blob.type !== "image/webp") return null;
+    if (blob.size <= maxBytes) return blob;
+  }
+  return null;
+}
+
+/**
  * Prepare an image for upload without making it look worse than the file the
  * writer picked:
  *
  * - EXIF orientation is honoured, so a phone photo is never stored sideways.
- * - Files already inside the size budget are uploaded byte-for-byte, so
- *   nothing is re-encoded (and softened) for no reason.
- * - Larger files are scaled to `maxEdge` on the long edge with high-quality
- *   smoothing, and the re-encode is only kept when it is actually smaller
- *   than the original.
+ * - Files already inside both the size and dimension budgets are handed back
+ *   byte-for-byte: nothing is decoded, re-encoded or softened.
+ * - Anything that must change is scaled to `maxEdge` using progressive halving
+ *   and high-quality smoothing, then encoded at the highest quality that fits
+ *   the 5 MB budget.
  */
 async function prepareImageUpload(file: File, maxEdge: number): Promise<File> {
-  if (file.size <= 1024 * 1024 || typeof createImageBitmap !== "function") return file;
+  if (typeof createImageBitmap !== "function") return file;
+  if (file.size <= 1024 * 1024) return file;
 
   let image: ImageBitmap;
   try {
@@ -62,7 +147,18 @@ async function prepareImageUpload(file: File, maxEdge: number): Promise<File> {
     image = await createImageBitmap(file);
   }
 
-  const scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
+  const longEdge = Math.max(image.width, image.height);
+  const needsResize = longEdge > maxEdge;
+  const needsShrink = file.size > KEEP_ORIGINAL_MAX_BYTES;
+
+  // Fits in both dimensions and bytes, so the original is already the highest
+  // quality upload available — hand it straight back untouched.
+  if (!needsResize && !needsShrink) {
+    image.close();
+    return file;
+  }
+
+  const scale = needsResize ? maxEdge / longEdge : 1;
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(image.width * scale));
   canvas.height = Math.max(1, Math.round(image.height * scale));
@@ -72,19 +168,24 @@ async function prepareImageUpload(file: File, maxEdge: number): Promise<File> {
     throw new Error("Your browser could not prepare this image. Try a smaller JPEG, PNG or WebP.");
   }
 
-  context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = "high";
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  drawScaled(context, image, image.width, image.height, canvas.width, canvas.height);
   image.close();
 
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/webp", 0.96),
-  );
-  if (!blob || blob.type !== "image/webp") return file;
-  if (scale === 1 && blob.size >= file.size) return file;
-  if (blob.size > MAX_IMAGE_BYTES) {
-    throw new Error("This image is still larger than 5 MB after compression. Choose a smaller image.");
+  const blob = await encodeWithinBudget(canvas, MAX_IMAGE_BYTES);
+  if (!blob) {
+    // Either the browser cannot encode WebP, or even the lowest quality in the
+    // ladder misses the budget. Handing back an over-budget original here would
+    // only fail later at Storage with a much worse message, so say so now.
+    if (file.size > MAX_IMAGE_BYTES) {
+      throw new Error(
+        "This image is still larger than 5 MB after compression. Choose a smaller image.",
+      );
+    }
+    return file;
   }
+  // Nothing was downscaled and the re-encode came out no smaller, so the
+  // original is both smaller and lossless — keep it.
+  if (!needsResize && blob.size >= file.size) return file;
 
   const name = file.name.replace(/\.[^.]+$/, "") || "cover";
   return new File([blob], `${name}.webp`, {
@@ -94,7 +195,9 @@ async function prepareImageUpload(file: File, maxEdge: number): Promise<File> {
 }
 
 async function prepareCoverUpload(file: File): Promise<File> {
-  return prepareImageUpload(file, 2560);
+  // 3840 keeps a phone photo at (or close to) its native resolution and stays
+  // sharp in the fullscreen cover lightbox on a high-density display.
+  return prepareImageUpload(file, 3840);
 }
 
 async function prepareAvatarUpload(file: File): Promise<File> {
@@ -400,12 +503,12 @@ export function Dashboard() {
       setNotice("Choose a JPEG, PNG or WebP image.");
       return;
     }
-    if (selected.size > MAX_IMAGE_BYTES) {
+    if (selected.size > MAX_PICKABLE_BYTES) {
       setCover(null);
       setPreviewUrl("");
       event.currentTarget.value = "";
       setRemoveCover(false);
-      setNotice("Cover images must be 5 MB or smaller.");
+      setNotice("Choose an image smaller than 30 MB.");
       return;
     }
     setCover(selected);
@@ -429,11 +532,11 @@ export function Dashboard() {
       setNotice("Choose a JPEG, PNG or WebP profile photo.");
       return;
     }
-    if (selected.size > MAX_IMAGE_BYTES) {
+    if (selected.size > MAX_PICKABLE_BYTES) {
       setAvatarFile(null);
       setAvatarPreviewUrl("");
       event.currentTarget.value = "";
-      setNotice("Profile photos must be 5 MB or smaller.");
+      setNotice("Choose a profile photo smaller than 30 MB.");
       return;
     }
     setAvatarFile(selected);
@@ -745,12 +848,13 @@ export function Dashboard() {
       let avatarUrl = removeAvatar ? null : data.profile.avatar_url;
       let avatarPath = removeAvatar ? null : data.profile.avatar_path || null;
       if (avatarFile) {
-        const extension = avatarFile.type === "image/jpeg" ? "jpg" : avatarFile.type.split("/")[1];
+        const preparedAvatar = await prepareAvatarUpload(avatarFile);
+        const extension = preparedAvatar.type === "image/jpeg" ? "jpg" : preparedAvatar.type.split("/")[1];
         uploadedAvatarPath = `${data.user.id}/avatars/${crypto.randomUUID()}.${extension}`;
         const { error: avatarUploadError } = await supabase.storage
           .from("covers")
-          .upload(uploadedAvatarPath, avatarFile, {
-            contentType: avatarFile.type,
+          .upload(uploadedAvatarPath, preparedAvatar, {
+            contentType: preparedAvatar.type,
             cacheControl: "3600",
             upsert: false,
           });
