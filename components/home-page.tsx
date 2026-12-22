@@ -255,6 +255,30 @@ export function HomePage() {
               src="/photos/hero.jpg"
               alt=""
             />
+            <Image
+              fill
+              unoptimized
+              className="hero-photo"
+              sizes="(max-width: 900px) 100vw, 1080px"
+              src="/photos/cover-letter.jpg"
+              alt=""
+            />
+            <Image
+              fill
+              unoptimized
+              className="hero-photo"
+              sizes="(max-width: 900px) 100vw, 1080px"
+              src="/photos/alt-pen.jpg"
+              alt=""
+            />
+            <Image
+              fill
+              unoptimized
+              className="hero-photo"
+              sizes="(max-width: 900px) 100vw, 1080px"
+              src="/photos/alt-book.jpg"
+              alt=""
+            />
           </div>
         </section>
 
