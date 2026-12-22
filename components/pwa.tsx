@@ -50,13 +50,18 @@ function isAppleTouchDevice() {
 /**
  * The menu entry that installs Quire.
  *
- * Renders nothing until the browser says installation is possible, so the
- * menu is unchanged for anyone who already has the app or uses a browser
- * without an install flow.
+ * Always visible so the entry is where the reader expects it, on every
+ * browser. What changes is what a tap does:
+ *  - Chrome has handed over a prompt → it opens the native install dialog.
+ *  - iOS/iPadOS → Safari's Share → Add to Home Screen instructions.
+ *  - Anything else (the prompt can arrive before React hydrates, or never)
+ *    → the browser-menu instructions, so the entry is never a dead end.
+ * Hidden once the site is already running as an installed app.
  */
 export function InstallAppButton() {
   const [deferred, setDeferred] = useState<InstallPromptEvent | null>(null);
   const [appleTouch, setAppleTouch] = useState(false);
+  const [installed, setInstalled] = useState(false);
   const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
@@ -70,11 +75,16 @@ export function InstallAppButton() {
       setDeferred(null);
       setAppleTouch(false);
       setShowHint(false);
+      setInstalled(true);
     }
 
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);
     if (isAppleTouchDevice()) setAppleTouch(true);
+    // Already running from the home screen? There is nothing left to install.
+    if (window.matchMedia("(display-mode: standalone)").matches) {
+      setInstalled(true);
+    }
 
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
@@ -82,29 +92,41 @@ export function InstallAppButton() {
     };
   }, []);
 
-  if (!deferred && !appleTouch) return null;
+  if (installed) return null;
 
   async function install() {
-    if (!deferred) {
-      setShowHint(true);
+    if (deferred) {
+      await deferred.prompt();
+      const { outcome } = await deferred.userChoice;
+      // Whatever the answer, the prompt is spent — Chrome only allows one.
+      setDeferred(null);
+      if (outcome === "dismissed") setAppleTouch(isAppleTouchDevice());
       return;
     }
-    await deferred.prompt();
-    const { outcome } = await deferred.userChoice;
-    // Whatever the answer, the prompt is spent — Chrome only allows one.
-    setDeferred(null);
-    if (outcome === "dismissed") setAppleTouch(isAppleTouchDevice());
+    setShowHint(true);
   }
 
   return (
     <>
       <button className="site-menu-install" type="button" onClick={install}>
-        <span>{deferred ? "Install Quire" : "Install Quire on your iPhone"}</span>
+        <span>
+          {deferred || !appleTouch ? "Install Quire" : "Install Quire on your iPhone"}
+        </span>
         <span aria-hidden="true">↓</span>
       </button>
       {showHint && !deferred ? (
         <p className="site-menu-install-hint" role="status">
-          In Safari, tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.
+          {appleTouch ? (
+            <>
+              In Safari, tap <strong>Share</strong> then{" "}
+              <strong>Add to Home Screen</strong>.
+            </>
+          ) : (
+            <>
+              Open your browser&apos;s menu and choose{" "}
+              <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+            </>
+          )}
         </p>
       ) : null}
     </>
