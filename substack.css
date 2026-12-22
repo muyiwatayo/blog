@@ -2553,6 +2553,24 @@ summary:focus-visible {
   border-color: var(--line) !important;
 }
 
+/* The reset above repaints the panel but not its contents: styles.css still
+   paints menu links near-white (#fbfaf3) and the CTA copy pale green on
+   every .app-shell page — every page except the home, where the
+   .home-shell overrides rescue them. Restate Quire's menu type here. */
+.app-shell .site-menu-links a {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.app-shell .site-menu-links a:hover {
+  color: var(--rust);
+}
+
+.app-shell .site-menu-intro > p:last-child,
+.app-shell .site-menu-cta > p {
+  color: var(--muted);
+}
+
 .dashboard-app-shell .dashboard-profile-header {
   border-color: var(--line) !important;
 }
