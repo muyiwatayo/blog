@@ -213,7 +213,24 @@ export function HomePage() {
           <div className="hero-copy">
             <LogoMark className="hero-mark" size={46} />
             <p className="eyebrow">A reader-supported publication</p>
-            <h1>Quire</h1>
+            <h1>
+              Quire
+              <svg
+                className="hero-underline"
+                viewBox="0 0 340 22"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  pathLength={1}
+                  d="M7 14C64 6 128 18 196 10s94-6 137 3"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </h1>
             <p className="hero-intro">
               Essays, poems, letters and stories written by hand and read slowly.
               Meet the writer behind every note, then make a quiet space for your
