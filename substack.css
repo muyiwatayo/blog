@@ -473,26 +473,56 @@ h4 {
 
 .home-shell .hero-section,
 .hero-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: block;
   min-height: 0;
+  /* Full-bleed: the photo band spans the whole page width, while the
+     copy inside stays centred and content-height. The home shell's
+     `overflow: clip` absorbs the scrollbar-width overshoot. */
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
   padding: clamp(28px, 4vw, 54px) clamp(18px, 5vw, 56px) clamp(44px, 6vw, 76px);
   background: var(--paper);
   border-bottom: 1px solid var(--line);
   text-align: center;
 }
 
+/* The photographs sit behind the copy as one continuous overlay panel.
+   The section's own white paper shows through until they arrive. */
 .home-shell .hero-art,
 .hero-art {
-  position: relative;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   width: 100%;
   height: auto;
-  max-width: 1080px;
-  margin: clamp(30px, 4vw, 48px) auto 0;
-  aspect-ratio: 1200 / 470;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  max-width: none;
+  margin: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
   overflow: hidden;
-  background: #fff;
+  background: var(--paper);
+}
+
+/* Soft white scrim so the ink copy stays crisp over any frame of the
+   slideshow — lightest where the text sits, letting the photos show at
+   the edges. */
+.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 100% at 50% 38%,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.9) 40%,
+    rgba(255, 255, 255, 0.66) 72%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
 }
 
 .hero-art svg {
@@ -588,6 +618,8 @@ h4 {
 }
 
 .hero-copy {
+  position: relative;
+  z-index: 2;
   max-width: 720px;
   margin-inline: auto;
 }
@@ -2117,8 +2149,8 @@ h4 {
   }
 
   .hero-art {
-    aspect-ratio: 4 / 3;
-    border-radius: 14px;
+    aspect-ratio: auto;
+    border-radius: 0;
   }
 
   .hero-copy h1,
