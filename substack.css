@@ -3105,3 +3105,57 @@ html.reveal-ready .reveal.is-revealed {
     transform: none !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Installing Quire as an app.
+
+   The entry only renders when the browser reports that installation is
+   possible, so it mirrors .site-menu-links a rather than fighting it: same
+   rhythm, same indigo accent, one button instead of a link.
+   --------------------------------------------------------------------------- */
+
+.site-menu-install {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--rust);
+  font: 500 clamp(19px, 2.2vw, 26px)/1.25 var(--font-display);
+  letter-spacing: -0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.18s ease, padding 0.18s ease;
+}
+
+.site-menu-install:hover,
+.site-menu-install:focus-visible {
+  padding-left: 5px;
+  color: var(--rust);
+}
+
+.site-menu-install:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+}
+
+.site-menu-install span:last-child {
+  color: var(--rust);
+  font: 500 13px var(--font-meta);
+}
+
+.site-menu-install-hint {
+  margin: 0;
+  padding: 12px 0 0;
+  color: var(--muted);
+  font: 400 14px/1.6 var(--font-body);
+}
+
+.site-menu-install-hint strong {
+  color: var(--ink);
+  font-weight: 600;
+}

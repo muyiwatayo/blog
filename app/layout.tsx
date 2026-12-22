@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { RevealInit } from "@/components/reveal";
+import { ServiceWorkerRegistration } from "@/components/pwa";
 import "../styles.css";
 import "../design-refresh.css";
 import "../substack.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://blog-five-kappa-73.vercel.app"),
+  metadataBase: new URL("https://quire-note.vercel.app"),
   title: {
     default: "Quire — Essays, poems and letters worth keeping",
     template: "%s · Quire",
@@ -38,7 +39,9 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   other: {
-    "theme-color": "#ffffff",
+    // Matches the status bar colour the native app uses, so the installed
+    // PWA and the Android/iOS build open with the same indigo bar.
+    "theme-color": "#4f46e5",
     "mobile-web-app-capable": "yes",
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "default",
@@ -60,6 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body>
         {children}
         <RevealInit />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

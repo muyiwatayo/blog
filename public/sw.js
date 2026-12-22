@@ -7,9 +7,6 @@ const APP_SHELL = [
   "/icon-512.png",
   "/apple-touch-icon.png",
   "/social-card.svg",
-  "/covers/attention.svg",
-  "/covers/birthday.svg",
-  "/covers/letters.svg",
 ];
 const PRIVATE_PATHS = ["/dashboard", "/sign-in", "/sign-up", "/auth/"];
 
@@ -17,7 +14,12 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) =>
+        // cache.addAll rejects as a whole, so one missing file used to leave
+        // the worker permanently uninstalled — and with it, no offline page
+        // and no install prompt. Each entry is allowed to fail on its own.
+        Promise.all(APP_SHELL.map((url) => cache.add(url).catch(() => undefined))),
+      )
       .then(() => self.skipWaiting()),
   );
 });

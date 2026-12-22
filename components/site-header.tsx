@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { SocialLinks } from "@/components/social-links";
 import { LogoMark } from "@/components/brand";
+import { InstallAppButton } from "@/components/pwa";
 
 type SiteHeaderProps = { authMode?: "sign-in" | "sign-up" };
 
@@ -112,6 +113,7 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
                   <Link href="/dashboard#profile-settings" onClick={closeMenu}><span>Settings</span><span aria-hidden="true">↗</span></Link>
                 </>
               ) : null}
+              <InstallAppButton />
             </div>
             <div className="site-menu-cta">
               <p>{signedIn ? "Your notebook is ready." : "Have something worth keeping?"}</p>
