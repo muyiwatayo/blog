@@ -1,4 +1,8 @@
 const CACHE_NAME = "fieldnotes-shell-v2";
+// Every byte of this file is a signal: editing it makes browsers reinstall
+// the worker, which re-runs the install step below and re-fetches
+// /offline.html. Keep that true — it is how a stale offline page gets
+// replaced without renaming CACHE_NAME (which would orphan the old cache).
 const APP_SHELL = [
   "/offline.html",
   "/manifest.webmanifest",
