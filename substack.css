@@ -485,7 +485,9 @@ h4 {
   margin-inline: calc(50% - 50vw);
   padding: clamp(28px, 4vw, 54px) clamp(18px, 5vw, 56px) clamp(44px, 6vw, 76px);
   background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  /* design-refresh still paints a hairline here; the photo band runs into
+     the first note with no rule between them. */
+  border-bottom: 0;
   text-align: center;
 }
 
@@ -508,8 +510,8 @@ h4 {
 }
 
 /* Soft white scrim so the ink copy stays crisp over any frame of the
-   slideshow — lightest where the text sits, letting the photos show at
-   the edges. */
+   slideshow. Kept light — the photographs are the point of the panel —
+   and heaviest only in the middle band where the words actually sit. */
 .hero-section::before {
   content: "";
   position: absolute;
@@ -518,10 +520,10 @@ h4 {
   pointer-events: none;
   background: radial-gradient(
     130% 100% at 50% 38%,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(255, 255, 255, 0.9) 40%,
-    rgba(255, 255, 255, 0.66) 72%,
-    rgba(255, 255, 255, 0.5) 100%
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.74) 40%,
+    rgba(255, 255, 255, 0.44) 72%,
+    rgba(255, 255, 255, 0.24) 100%
   );
 }
 
@@ -767,6 +769,12 @@ h4 {
   padding: clamp(46px, 6vw, 84px) clamp(18px, 5vw, 56px);
   background: var(--paper);
   border-top: 1px solid var(--line);
+}
+
+/* The hero flows straight into the first note with no rule between them. */
+.home-shell .featured-section,
+.featured-section {
+  border-top: 0;
 }
 
 .section-heading {

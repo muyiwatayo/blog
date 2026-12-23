@@ -206,6 +206,48 @@ async function prepareAvatarUpload(file: File): Promise<File> {
   return prepareImageUpload(file, 1024);
 }
 
+/**
+ * Minimum long-edge sizes for picked images.
+ *
+ * The pipeline never degrades a photo — but it also never invents pixels, so
+ * a source smaller than where it will be displayed can only ever look soft.
+ * (The homepage featured cover once stored a 149×148 photo shown at ~440px.)
+ * These floors reject such picks at selection time with the real dimensions
+ * in the message, instead of letting a blurry cover go live.
+ */
+const MIN_COVER_LONG_EDGE = 1000;
+const MIN_AVATAR_LONG_EDGE = 400;
+
+/** Natural pixel size of a picked file, or null when the browser cannot say. */
+async function readImageSize(file: File): Promise<{ width: number; height: number } | null> {
+  if (typeof createImageBitmap !== "function") return null;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const size = { width: bitmap.width, height: bitmap.height };
+    bitmap.close();
+    return size;
+  } catch {
+    return null;
+  }
+}
+
+/** Reject a pick that is too small to display sharply, or pass it through. */
+async function checkMinLongEdge(
+  file: File,
+  minLongEdge: number,
+  what: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const size = await readImageSize(file);
+  // An unreadable size must not block the upload — the byte limits still apply.
+  if (!size) return { ok: true };
+  const longEdge = Math.max(size.width, size.height);
+  if (longEdge >= minLongEdge) return { ok: true };
+  return {
+    ok: false,
+    message: `This ${what} is ${size.width} × ${size.height} px and would look blurry. Choose one at least ${minLongEdge} px on its longest side.`,
+  };
+}
+
 function getDashboardErrorMessage(error: unknown, fallback: string): string {
   if (
     error instanceof TypeError ||
@@ -486,8 +528,11 @@ export function Dashboard() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
-  function selectCover(event: ChangeEvent<HTMLInputElement>) {
-    const selected = event.currentTarget.files?.[0] || null;
+  async function selectCover(event: ChangeEvent<HTMLInputElement>) {
+    // Captured before the first await: React clears currentTarget once the
+    // handler yields, and the rejection branches below run after that.
+    const input = event.currentTarget;
+    const selected = input.files?.[0] || null;
     setNotice("");
     if (!selected) {
       setCover(null);
@@ -498,7 +543,7 @@ export function Dashboard() {
     if (!IMAGE_MIME_TYPES.includes(selected.type as (typeof IMAGE_MIME_TYPES)[number])) {
       setCover(null);
       setPreviewUrl("");
-      event.currentTarget.value = "";
+      input.value = "";
       setRemoveCover(false);
       setNotice("Choose a JPEG, PNG or WebP image.");
       return;
@@ -506,19 +551,29 @@ export function Dashboard() {
     if (selected.size > MAX_PICKABLE_BYTES) {
       setCover(null);
       setPreviewUrl("");
-      event.currentTarget.value = "";
+      input.value = "";
       setRemoveCover(false);
       setNotice("Choose an image smaller than 30 MB.");
+      return;
+    }
+    const tooSmall = await checkMinLongEdge(selected, MIN_COVER_LONG_EDGE, "image");
+    if (!tooSmall.ok) {
+      setCover(null);
+      setPreviewUrl("");
+      input.value = "";
+      setRemoveCover(false);
+      setNotice(tooSmall.message);
       return;
     }
     setCover(selected);
     setPreviewUrl(URL.createObjectURL(selected));
     setRemoveCover(false);
-    setRemoveCover(false);
   }
 
-  function selectAvatar(event: ChangeEvent<HTMLInputElement>) {
-    const selected = event.currentTarget.files?.[0] || null;
+  async function selectAvatar(event: ChangeEvent<HTMLInputElement>) {
+    // Captured before the first await — see selectCover.
+    const input = event.currentTarget;
+    const selected = input.files?.[0] || null;
     setNotice("");
     if (!selected) {
       setAvatarFile(null);
@@ -528,15 +583,23 @@ export function Dashboard() {
     if (!IMAGE_MIME_TYPES.includes(selected.type as (typeof IMAGE_MIME_TYPES)[number])) {
       setAvatarFile(null);
       setAvatarPreviewUrl("");
-      event.currentTarget.value = "";
+      input.value = "";
       setNotice("Choose a JPEG, PNG or WebP profile photo.");
       return;
     }
     if (selected.size > MAX_PICKABLE_BYTES) {
       setAvatarFile(null);
       setAvatarPreviewUrl("");
-      event.currentTarget.value = "";
+      input.value = "";
       setNotice("Choose a profile photo smaller than 30 MB.");
+      return;
+    }
+    const tooSmall = await checkMinLongEdge(selected, MIN_AVATAR_LONG_EDGE, "profile photo");
+    if (!tooSmall.ok) {
+      setAvatarFile(null);
+      setAvatarPreviewUrl("");
+      input.value = "";
+      setNotice(tooSmall.message);
       return;
     }
     setAvatarFile(selected);
