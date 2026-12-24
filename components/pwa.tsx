@@ -77,18 +77,33 @@ export function InstallAppButton() {
       setShowHint(false);
       setInstalled(true);
     }
+    // The entry exists to be tapped when there is something to install, and
+    // must vanish the moment there is not. Two signals cover every platform:
+    //  - `display-mode: standalone` for Chrome/Android/desktop installs;
+    //  - `navigator.standalone` for iOS/iPadOS, which never reports a
+    //    display mode but does flip this flag when added to the home screen.
+    // The media query is also watched, so opening the app from its icon
+    // during a session hides the entry without a reload.
+    function syncInstalled() {
+      const displayModeStandalone = window.matchMedia(
+        "(display-mode: standalone)",
+      ).matches;
+      const iosStandalone =
+        (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      setInstalled(displayModeStandalone || iosStandalone);
+    }
 
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);
     if (isAppleTouchDevice()) setAppleTouch(true);
-    // Already running from the home screen? There is nothing left to install.
-    if (window.matchMedia("(display-mode: standalone)").matches) {
-      setInstalled(true);
-    }
+    syncInstalled();
+    const standaloneQuery = window.matchMedia("(display-mode: standalone)");
+    standaloneQuery.addEventListener("change", syncInstalled);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
       window.removeEventListener("appinstalled", onInstalled);
+      standaloneQuery.removeEventListener("change", syncInstalled);
     };
   }, []);
 
