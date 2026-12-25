@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { RevealInit } from "@/components/reveal";
 import { ServiceWorkerRegistration } from "@/components/pwa";
+import { NewNoteToast } from "@/components/new-note-toast";
 import "../styles.css";
 import "../design-refresh.css";
 import "../substack.css";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         {children}
         <RevealInit />
         <ServiceWorkerRegistration />
+        <NewNoteToast />
       </body>
     </html>
   );
