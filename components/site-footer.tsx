@@ -79,6 +79,10 @@ export function SiteFooter() {
             <Wordmark markSize={24} />
           </Link>
           <p>Written slowly. Read whenever you like.</p>
+          <p className="footer-origin">
+            A Nigerian startup created by Martins Odeshina, a 200-level student
+            at the University of Jos.
+          </p>
           <SocialLinks />
         </div>
 

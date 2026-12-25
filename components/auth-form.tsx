@@ -188,14 +188,6 @@ export function AuthForm({ mode, initialError }: AuthFormProps) {
     }
   }
 
-  const eyebrow = signingUp
-    ? "Create your account"
-    : forgotMode
-      ? "Reset your password"
-      : resetMode
-        ? "Choose a new password"
-        : "Welcome back";
-
   const heading = signingUp
     ? "Join Quire"
     : forgotMode
@@ -226,7 +218,6 @@ export function AuthForm({ mode, initialError }: AuthFormProps) {
       <main className="auth-page-shell">
         <div className="auth-layout">
           <section className="auth-card" aria-labelledby="auth-title">
-            <p className="eyebrow">{eyebrow}</p>
             <h1 id="auth-title">{heading}</h1>
             <p className="auth-lede">{lede}</p>
 

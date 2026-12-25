@@ -454,7 +454,6 @@ export function MessagesInbox() {
       <main className="messages-page">
         <header className="messages-page-heading">
           <div>
-            <p className="eyebrow">Private conversations</p>
             <h1>Messages</h1>
           </div>
           <Link className="messages-back-link" href="/dashboard">Back to your studio</Link>
@@ -672,7 +671,6 @@ export function MessagesInbox() {
                 </>
               ) : (
                 <div className="messages-welcome">
-                  <p className="eyebrow">Quire inbox</p>
                   <h2>A note is a good way to begin.</h2>
                   <p>Choose a writer to send a private message request. They decide whether to open the conversation.</p>
                 </div>

@@ -99,7 +99,6 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
         {menuOpen ? (
           <nav className="site-menu" id="site-menu" aria-label="Main navigation">
             <div className="site-menu-intro">
-              <p className="eyebrow">Take your time</p>
               <p>Good words. Good company. Room to breathe.</p>
             </div>
             <div className="site-menu-links">

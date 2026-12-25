@@ -24,7 +24,6 @@ export function LegalPage({
           ← Back to Quire
         </Link>
         <header className="legal-heading">
-          <p className="eyebrow">Quire policies</p>
           <h1>{title}</h1>
           <p>{introduction}</p>
           <small>Last updated November 2, 2026</small>

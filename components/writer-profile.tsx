@@ -248,7 +248,6 @@ export function WriterProfile({ id }: { id: string }) {
                   )}
                 </div>
                 <div className="profile-hero-copy">
-                  <p className="eyebrow">Writer on Quire</p>
                   <h1 className="profile-name">{name}</h1>
                   {data.profile.bio ? <p className="profile-bio">{data.profile.bio}</p> : null}
                   {website ? (
@@ -305,7 +304,6 @@ export function WriterProfile({ id }: { id: string }) {
             </section>
             <section className="profile-posts-section">
               <div className="profile-posts-heading">
-                <p className="eyebrow">From the notebook</p>
                 <h2>Notes by {name}.</h2>
               </div>
               {data.posts.length ? (

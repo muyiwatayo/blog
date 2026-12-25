@@ -1086,7 +1086,6 @@ export function Dashboard() {
                     </svg>
                     <span>Home</span>
                   </Link>
-                  <p className="eyebrow">Your writer page</p>
                 </div>
                 <div className="dashboard-profile-name">
                   <h1>{displayName}</h1>
@@ -1145,7 +1144,6 @@ export function Dashboard() {
           {data.requestProfiles.length ? (
             <section className="dashboard-friend-requests" aria-labelledby="friend-requests-title">
               <div>
-                <p className="eyebrow">Your community</p>
                 <h2 id="friend-requests-title">Friend requests</h2>
               </div>
               <div className="dashboard-friend-list">
@@ -1243,7 +1241,6 @@ export function Dashboard() {
           <section className="dashboard-composer dashboard-composer-panel" id="write" hidden={!composerOpen}>
           <div className="dashboard-heading dashboard-composer-heading">
             <div>
-              <p className="eyebrow">Create a post</p>
               <h2>{editingPostId ? "Edit your post." : "Share something worth keeping."}</h2>
               <p className="dashboard-muted">
                 Write a story, poem, letter or birthday tribute.
@@ -1414,7 +1411,6 @@ export function Dashboard() {
           <section className="dashboard-library">
             <div className="dashboard-library-heading">
               <div>
-                <p className="eyebrow">Your library</p>
                 <h2>Posts</h2>
               </div>
               <div className="dashboard-library-tabs" role="tablist" aria-label="Your posts">

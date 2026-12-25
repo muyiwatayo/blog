@@ -212,7 +212,6 @@ export function HomePage() {
         <section className="hero-section">
           <div className="hero-copy">
             <LogoMark className="hero-mark" size={46} />
-            <p className="eyebrow">A reader-supported publication</p>
             <h1>
               Quire
               <svg
@@ -231,11 +230,7 @@ export function HomePage() {
                 />
               </svg>
             </h1>
-            <p className="hero-intro">
-              Essays, poems, letters and stories written by hand and read slowly.
-              Meet the writer behind every note, then make a quiet space for your
-              own words.
-            </p>
+            <p className="hero-intro">Essays, poems and letters worth keeping.</p>
             <div className="hero-actions">
               <a className="home-primary-link" href="#notes">
                 Start reading
@@ -284,8 +279,7 @@ export function HomePage() {
 
         <section className="featured-section" id="notes">
           <div className="section-heading">
-            <p className="eyebrow">A note to begin with</p>
-            <span>{loadError ? "Sample writing · offline preview" : "Recently published"}</span>
+            <h2>{loadError ? "Sample writing · offline preview" : "Featured"}</h2>
           </div>
           {loading ? (
             <div className="content-state" role="status">
@@ -368,8 +362,7 @@ export function HomePage() {
         <section className="library-section">
           <div className="library-top">
             <div>
-              <p className="eyebrow">From the community</p>
-              <h2>Browse the latest writing</h2>
+              <h2>Latest notes</h2>
             </div>
             {loadError ? (
               <p className="connection-notice" role="status">
@@ -431,20 +424,18 @@ export function HomePage() {
             ✳
           </div>
           <div>
-            <p className="eyebrow">About Quire</p>
             <h2>A little more room to think.</h2>
           </div>
           <p>
-            Quire is a community publication for personal essays, poems,
-            stories and notes worth keeping. Read what others have written, or
-            make a quiet space for your own words.
+            A community publication for essays, poems, stories and notes worth
+            keeping — a Nigerian startup created by Martins Odeshina, a
+            200-level student at the University of Jos.
           </p>
         </section>
 
         <section className="writers-section" id="writers">
           <div className="writers-section-head">
             <div>
-              <p className="eyebrow">People behind the pages</p>
               <h2>Meet the writers</h2>
             </div>
             <Link className="text-link" href="/sign-up">
