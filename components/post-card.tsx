@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { coverPhotoFor } from "@/lib/cover-photos";
 import type { Post } from "@/lib/types";
-import { formatDate } from "@/lib/types";
+import { formatDate, isFreshNote } from "@/lib/types";
 
 type PostCardProps = {
   post: Post;
@@ -41,6 +41,9 @@ export function PostCard({ post, saved = false, onSave }: PostCardProps) {
             />
           )}
           <span className="post-category">{post.post_type}</span>
+          {isFreshNote(post.published_at || post.created_at) ? (
+            <span className="new-flag">New</span>
+          ) : null}
         </div>
         <div className="post-card-content">
           <div className="post-card-top">

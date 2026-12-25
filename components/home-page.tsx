@@ -17,7 +17,7 @@ import { useSavedNotes } from "@/hooks/use-saved-notes";
 import { createClient } from "@/lib/supabase/client";
 import { demoPosts } from "@/lib/demo-posts";
 import { getFriendshipStatus, type FriendRequest } from "@/lib/friendships";
-import { POST_TYPES, type Post, type Profile, formatDate } from "@/lib/types";
+import { POST_TYPES, type Post, type Profile, formatDate, isFreshNote } from "@/lib/types";
 
 type Writer = Profile & { postCount: number };
 
@@ -312,6 +312,9 @@ export function HomePage() {
                     alt={`Cover for ${featured.title}`}
                   />
                 )}
+                {isFreshNote(featured.published_at || featured.created_at) ? (
+                  <span className="new-flag">New</span>
+                ) : null}
                 <span className="image-label">{featured.post_type} / Quire</span>
               </Link>
               <div className="featured-content">

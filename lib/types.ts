@@ -74,3 +74,11 @@ export function formatDate(date: string) {
     year: "numeric",
   }).format(new Date(date));
 }
+
+/** A note wears the "New" flag for two days after it is published. */
+export function isFreshNote(date: string | null | undefined, withinHours = 48) {
+  if (!date) return false;
+  const published = new Date(date).getTime();
+  if (Number.isNaN(published)) return false;
+  return Date.now() - published < withinHours * 60 * 60 * 1000;
+}

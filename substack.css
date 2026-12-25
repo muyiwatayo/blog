@@ -883,6 +883,27 @@ h4 {
   bottom: 16px;
 }
 
+/* A note published in the last two days wears this on its cover. */
+.new-flag {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 16px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--rust);
+  color: #fff;
+  font: 600 10px/1 var(--font-meta);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-soft);
+}
+
+.post-card .new-flag {
+  right: 10px;
+  top: 10px;
+}
+
 .featured-content,
 .home-shell .featured-content {
   display: flex;
