@@ -1641,8 +1641,8 @@ h4 {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+  background: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
 }
 
 .chat-panel {
@@ -2510,8 +2510,8 @@ summary:focus-visible {
 /* ---- misc leftovers ---- */
 
 .status-dot {
-  background: #4ade80 !important;
-  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28) !important;
+  background: #4f46e5 !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.28) !important;
 }
 
 .messages-compose textarea:focus,
