@@ -11,12 +11,7 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
-import {
-  FriendRequestButton,
-  type FriendRequestAction,
-} from "@/components/friend-request-button";
 import { useSavedNotes } from "@/hooks/use-saved-notes";
-import { getFriendshipStatus, type FriendRequest } from "@/lib/friendships";
 import { createClient } from "@/lib/supabase/client";
 import {
   IMAGE_MIME_TYPES,
@@ -34,8 +29,6 @@ type DashboardData = {
   user: User;
   profile: Profile;
   posts: Post[];
-  friendRequests: FriendRequest[];
-  requestProfiles: Profile[];
 };
 
 type DashboardTab = "published" | "drafts";
@@ -306,6 +299,23 @@ export function Dashboard() {
     return () => window.clearInterval(timer);
   }, []);
 
+  // A notice (for example "Your story was deleted.") clears itself once
+  // the reader has had a moment to read it.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 6000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  // The header's Write button lands straight in the composer.
+  useEffect(() => {
+    if (!data) return;
+    if (new URLSearchParams(window.location.search).get("write")) {
+      openComposer();
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [data]);
+
   useEffect(() => {
     let active = true;
 
@@ -321,38 +331,16 @@ export function Dashboard() {
 
         const user = userResult.session.user;
         const displayName = getDisplayName(user.user_metadata, user.email);
-        const [profileResult, postsResult, friendRequestsResult] =
-          await Promise.all([
-            supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-            supabase
-              .from("posts")
-              .select("*")
-              .eq("author_id", user.id)
-              .order("created_at", { ascending: false }),
-            supabase
-              .from("friend_requests")
-              .select("id, requester_id, recipient_id, status, created_at")
-              .or(`requester_id.eq.${user.id},recipient_id.eq.${user.id}`)
-              .in("status", ["pending", "accepted"]),
-          ]);
+        const [profileResult, postsResult] = await Promise.all([
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+          supabase
+            .from("posts")
+            .select("*")
+            .eq("author_id", user.id)
+            .order("created_at", { ascending: false }),
+        ]);
         if (profileResult.error) throw profileResult.error;
         if (postsResult.error) throw postsResult.error;
-        if (friendRequestsResult.error) throw friendRequestsResult.error;
-
-        const friendRequests = (friendRequestsResult.data || []) as FriendRequest[];
-        const incomingIds = friendRequests
-          .filter(
-            (request) =>
-              request.status === "pending" && request.recipient_id === user.id,
-          )
-          .map((request) => request.requester_id);
-        const incomingProfilesResult = incomingIds.length
-          ? await supabase
-              .from("profiles")
-              .select("*")
-              .in("id", incomingIds)
-          : { data: [], error: null };
-        if (incomingProfilesResult.error) throw incomingProfilesResult.error;
 
         const posts = await Promise.all(
           ((postsResult.data || []) as Post[]).map(async (post) => {
@@ -386,8 +374,6 @@ export function Dashboard() {
             user,
             profile,
             posts,
-            friendRequests,
-            requestProfiles: (incomingProfilesResult.data || []) as Profile[],
           });
         }
       } catch (error) {
@@ -836,56 +822,6 @@ export function Dashboard() {
     }
   }
 
-  async function handleFriendAction(
-    otherUserId: string,
-    action: FriendRequestAction,
-  ) {
-    if (!data || (action !== "accept" && action !== "decline")) return;
-    const request = data.friendRequests.find(
-      (item) =>
-        item.status === "pending" &&
-        item.requester_id === otherUserId &&
-        item.recipient_id === data.user.id,
-    );
-    if (!request) {
-      setNotice("This friend request is no longer available.");
-      return;
-    }
-
-    setNotice("");
-    try {
-      const { error } = await createClient().rpc("respond_to_friend_request", {
-        p_request_id: request.id,
-        p_accept: action === "accept",
-      });
-      if (error) throw error;
-      setData((current) =>
-        current
-          ? {
-              ...current,
-              friendRequests:
-                action === "accept"
-                  ? current.friendRequests.map((item) =>
-                      item.id === request.id
-                        ? { ...item, status: "accepted" }
-                        : item,
-                    )
-                  : current.friendRequests.filter((item) => item.id !== request.id),
-              requestProfiles:
-                action === "decline"
-                  ? current.requestProfiles.filter((profile) => profile.id !== otherUserId)
-                  : current.requestProfiles,
-            }
-          : current,
-      );
-      setNotice(action === "accept" ? "Friend request accepted." : "Friend request declined.");
-    } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : "The friend request could not be updated.",
-      );
-    }
-  }
-
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!data) return;
@@ -1108,12 +1044,6 @@ export function Dashboard() {
                 ) : null}
                 <div className="dashboard-profile-counts" aria-label="Profile activity">
                   <span><strong>{publishedPosts.length}</strong> posts</span>
-                  <span>
-                    <strong>
-                      {data.friendRequests.filter((request) => request.status === "accepted").length}
-                    </strong>{" "}
-                    friends
-                  </span>
                   <span><strong>{savedCount}</strong> saved</span>
                 </div>
               </div>
@@ -1140,46 +1070,6 @@ export function Dashboard() {
               </button>
             </div>
           </section>
-
-          {data.requestProfiles.length ? (
-            <section className="dashboard-friend-requests" aria-labelledby="friend-requests-title">
-              <div>
-                <h2 id="friend-requests-title">Friend requests</h2>
-              </div>
-              <div className="dashboard-friend-list">
-                {data.requestProfiles.map((requestProfile) => {
-                  const name = requestProfile.display_name || "Quire writer";
-                  return (
-                    <article className="dashboard-friend-row" key={requestProfile.id}>
-                      <Link
-                        className="dashboard-friend-person"
-                        href={`/writers/${requestProfile.id}`}
-                      >
-                        <span className="dashboard-friend-avatar" aria-hidden="true">
-                          {getInitials(name)}
-                        </span>
-                        <span>
-                          <strong>{name}</strong>
-                          <small>Would like to connect</small>
-                        </span>
-                      </Link>
-                      <FriendRequestButton
-                        status={getFriendshipStatus(
-                          data.friendRequests,
-                          data.user.id,
-                          requestProfile.id,
-                        )}
-                        signedIn
-                        onAction={(action) =>
-                          void handleFriendAction(requestProfile.id, action)
-                        }
-                      />
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          ) : null}
 
           <details className="profile-editor dashboard-profile-editor" id="profile-settings">
           <summary>Edit your public details</summary>

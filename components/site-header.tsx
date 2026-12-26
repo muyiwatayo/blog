@@ -77,7 +77,7 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
               {signedIn ? "Your studio" : authMode === "sign-in" ? "Create account" : "Sign in"}
             </Link>
             {!authMode ? (
-              <Link className="header-write-link" href={signedIn ? "/dashboard" : "/sign-up"}>
+              <Link className="header-write-link" href={signedIn ? "/dashboard?write=1" : "/sign-up"}>
                 Write
               </Link>
             ) : null}

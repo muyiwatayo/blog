@@ -3,12 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { PostCard } from "@/components/post-card";
-import {
-  FriendRequestButton,
-  type FriendRequestAction,
-} from "@/components/friend-request-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { LogoMark } from "@/components/brand";
@@ -16,22 +11,18 @@ import { coverPhotoFor } from "@/lib/cover-photos";
 import { useSavedNotes } from "@/hooks/use-saved-notes";
 import { createClient } from "@/lib/supabase/client";
 import { demoPosts } from "@/lib/demo-posts";
-import { getFriendshipStatus, type FriendRequest } from "@/lib/friendships";
 import { POST_TYPES, type Post, type Profile, formatDate, isFreshNote } from "@/lib/types";
 
 type Writer = Profile & { postCount: number };
 
 export function HomePage() {
-  const router = useRouter();
   const [posts, setPosts] = useState<Post[]>([]);
   const [writers, setWriters] = useState<Writer[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All notes");
-  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [friendActionId, setFriendActionId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const { savedIds, toggleSaved: updateSaved } = useSavedNotes();
 
@@ -54,14 +45,6 @@ export function HomePage() {
         if (postsResult.error) throw postsResult.error;
         if (profilesResult.error) throw profilesResult.error;
         const userId = userResult.data.session?.user.id || null;
-        const requestsResult = userId
-          ? await supabase
-              .from("friend_requests")
-              .select("id, requester_id, recipient_id, status, created_at")
-              .or(`requester_id.eq.${userId},recipient_id.eq.${userId}`)
-              .in("status", ["pending", "accepted"])
-          : null;
-        if (requestsResult?.error) throw requestsResult.error;
 
         const loadedPosts = (postsResult.data || []) as Post[];
         const loadedProfiles = (profilesResult.data || []) as Profile[];
@@ -79,7 +62,6 @@ export function HomePage() {
             })),
           );
           setCurrentUserId(userId);
-          setFriendRequests((requestsResult?.data || []) as FriendRequest[]);
         }
       } catch (error) {
         if (active) {
@@ -125,83 +107,6 @@ export function HomePage() {
     } catch (error) {
       console.error("Could not save this note in your browser.", error);
       setNotice("This browser could not save the note. Check its storage settings.");
-    }
-  }
-
-  async function handleFriendAction(
-    writerId: string,
-    action: FriendRequestAction,
-  ) {
-    try {
-      const supabase = createClient();
-      if (!currentUserId) {
-        router.push("/sign-in");
-        return;
-      }
-      if (currentUserId === writerId) {
-        return;
-      }
-      setFriendActionId(writerId);
-      const request = friendRequests.find(
-        (item) =>
-          (item.requester_id === currentUserId && item.recipient_id === writerId) ||
-          (item.requester_id === writerId && item.recipient_id === currentUserId),
-      );
-
-      if (action === "send") {
-        const { data, error } = await supabase
-          .from("friend_requests")
-          .insert({
-            requester_id: currentUserId,
-            recipient_id: writerId,
-            status: "pending",
-          })
-          .select("id, requester_id, recipient_id, status, created_at")
-          .single();
-        if (error) throw error;
-        setFriendRequests((current) => [...current, data as FriendRequest]);
-        setNotice("Friend request sent.");
-      } else if (action === "accept" || action === "decline") {
-        if (!request || request.status !== "pending" || request.recipient_id !== currentUserId) {
-          throw new Error("This friend request is no longer available.");
-        }
-        const { error } = await supabase.rpc("respond_to_friend_request", {
-          p_request_id: request.id,
-          p_accept: action === "accept",
-        });
-        if (error) throw error;
-        setFriendRequests((current) =>
-          action === "accept"
-            ? current.map((item) =>
-                item.id === request.id ? { ...item, status: "accepted" } : item,
-              )
-            : current.filter((item) => item.id !== request.id),
-        );
-        setNotice(action === "accept" ? "Friend request accepted." : "Friend request declined.");
-      } else {
-        if (
-          !request ||
-          (action === "cancel" &&
-            (request.status !== "pending" || request.requester_id !== currentUserId)) ||
-          (action === "remove" && request.status !== "accepted")
-        ) {
-          throw new Error("This friend connection is no longer available.");
-        }
-        const { data, error } = await supabase
-          .from("friend_requests")
-          .delete()
-          .eq("id", request.id)
-          .select("id")
-          .maybeSingle();
-        if (error) throw error;
-        if (!data) throw new Error("This friend connection is no longer available.");
-        setFriendRequests((current) => current.filter((item) => item.id !== request.id));
-        setNotice(action === "cancel" ? "Friend request cancelled." : "Friend removed.");
-      }
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "The friend request could not be updated.");
-    } finally {
-      setFriendActionId(null);
     }
   }
 
@@ -430,9 +335,8 @@ export function HomePage() {
             <h2>A little more room to think.</h2>
           </div>
           <p>
-            A community publication for essays, poems, stories and notes worth
-            keeping — a Nigerian startup created by Martins Odeshina, a
-            200-level student at the University of Jos.
+            A Nigerian startup created by Martins Odeshina, a 200-level student
+            at the University of Jos.
           </p>
         </section>
 
@@ -481,16 +385,6 @@ export function HomePage() {
                     </p>
                     <div className="writer-card-footer">
                       <Link href={`/writers/${writer.id}`}>Read their notes ↗</Link>
-                      <FriendRequestButton
-                        status={
-                          currentUserId
-                            ? getFriendshipStatus(friendRequests, currentUserId, writer.id)
-                            : "none"
-                        }
-                        signedIn={Boolean(currentUserId)}
-                        busy={friendActionId === writer.id}
-                        onAction={(action) => void handleFriendAction(writer.id, action)}
-                      />
                     </div>
                   </article>
                 );

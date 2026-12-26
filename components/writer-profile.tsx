@@ -2,25 +2,18 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PostCard } from "@/components/post-card";
-import {
-  FriendRequestButton,
-  type FriendRequestAction,
-} from "@/components/friend-request-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { useSavedNotes } from "@/hooks/use-saved-notes";
 import { createClient } from "@/lib/supabase/client";
-import { getFriendshipStatus, type FriendRequest } from "@/lib/friendships";
 import type { Post, Profile } from "@/lib/types";
 import { getInitials } from "@/lib/types";
 
 type WriterProfileData = {
   profile: Profile;
   posts: Post[];
-  friendRequests: FriendRequest[];
   currentUserId: string | null;
 };
 
@@ -35,12 +28,10 @@ function safeWebsite(value: string | null) {
 }
 
 export function WriterProfile({ id }: { id: string }) {
-  const router = useRouter();
   const [data, setData] = useState<WriterProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [friendActionBusy, setFriendActionBusy] = useState(false);
   const { savedIds, toggleSaved: updateSaved } = useSavedNotes();
 
   useEffect(() => {
@@ -55,7 +46,7 @@ export function WriterProfile({ id }: { id: string }) {
         } = await supabase.auth.getSession();
         if (userError) throw userError;
         const user = session?.user ?? null;
-        const [profileResult, postsResult, requestsResult] = await Promise.all([
+        const [profileResult, postsResult] = await Promise.all([
           supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
           supabase
             .from("posts")
@@ -63,24 +54,15 @@ export function WriterProfile({ id }: { id: string }) {
             .eq("author_id", id)
             .eq("status", "published")
             .order("published_at", { ascending: false }),
-          user
-            ? supabase
-                .from("friend_requests")
-                .select("id, requester_id, recipient_id, status, created_at")
-                .or(`requester_id.eq.${user.id},recipient_id.eq.${user.id}`)
-                .in("status", ["pending", "accepted"])
-            : Promise.resolve({ data: [], error: null }),
         ]);
         if (profileResult.error) throw profileResult.error;
         if (postsResult.error) throw postsResult.error;
-        if (requestsResult.error) throw requestsResult.error;
         if (!profileResult.data) throw new Error("This writer profile could not be found.");
 
         if (active) {
           setData({
             profile: profileResult.data as Profile,
             posts: (postsResult.data || []) as Post[],
-            friendRequests: (requestsResult.data || []) as FriendRequest[],
             currentUserId: user?.id || null,
           });
         }
@@ -98,106 +80,6 @@ export function WriterProfile({ id }: { id: string }) {
       active = false;
     };
   }, [id]);
-
-  async function handleFriendAction(action: FriendRequestAction) {
-    if (!data) return;
-    if (!data.currentUserId) {
-      router.push("/sign-in");
-      return;
-    }
-    if (data.currentUserId === id) return;
-    setFriendActionBusy(true);
-    try {
-      const supabase = createClient();
-      const request = data.friendRequests.find(
-        (item) =>
-          (item.requester_id === data.currentUserId && item.recipient_id === id) ||
-          (item.requester_id === id && item.recipient_id === data.currentUserId),
-      );
-
-      if (action === "send") {
-        const { data: createdRequest, error: createError } = await supabase
-          .from("friend_requests")
-          .insert({
-            requester_id: data.currentUserId,
-            recipient_id: id,
-            status: "pending",
-          })
-          .select("id, requester_id, recipient_id, status, created_at")
-          .single();
-        if (createError) throw createError;
-        setData((current) =>
-          current
-            ? {
-                ...current,
-                friendRequests: [
-                  ...current.friendRequests,
-                  createdRequest as FriendRequest,
-                ],
-              }
-            : current,
-        );
-        setNotice("Friend request sent.");
-      } else if (action === "accept" || action === "decline") {
-        if (!request || request.status !== "pending" || request.recipient_id !== data.currentUserId) {
-          throw new Error("This friend request is no longer available.");
-        }
-        const { error: responseError } = await supabase.rpc("respond_to_friend_request", {
-          p_request_id: request.id,
-          p_accept: action === "accept",
-        });
-        if (responseError) throw responseError;
-        setData((current) =>
-          current
-            ? {
-                ...current,
-                friendRequests:
-                  action === "accept"
-                    ? current.friendRequests.map((item) =>
-                        item.id === request.id ? { ...item, status: "accepted" } : item,
-                      )
-                    : current.friendRequests.filter((item) => item.id !== request.id),
-              }
-            : current,
-        );
-        setNotice(action === "accept" ? "Friend request accepted." : "Friend request declined.");
-      } else {
-        if (
-          !request ||
-          (action === "cancel" &&
-            (request.status !== "pending" || request.requester_id !== data.currentUserId)) ||
-          (action === "remove" && request.status !== "accepted")
-        ) {
-          throw new Error("This friend connection is no longer available.");
-        }
-        const { data: deletedRequest, error: deleteError } = await supabase
-          .from("friend_requests")
-          .delete()
-          .eq("id", request.id)
-          .select("id")
-          .maybeSingle();
-        if (deleteError) throw deleteError;
-        if (!deletedRequest) throw new Error("This friend connection is no longer available.");
-        setData((current) =>
-          current
-            ? {
-                ...current,
-                friendRequests: current.friendRequests.filter((item) => item.id !== request.id),
-              }
-            : current,
-        );
-        setNotice(action === "cancel" ? "Friend request cancelled." : "Friend removed.");
-      }
-    } catch (friendError) {
-      setNotice(
-        friendError instanceof Error
-          ? friendError.message
-          : "The friend request could not be updated.",
-      );
-    } finally {
-      setFriendActionBusy(false);
-    }
-  }
 
   function toggleSaved(postId: string) {
     try {
@@ -265,16 +147,6 @@ export function WriterProfile({ id }: { id: string }) {
                       <strong>{data.posts.length}</strong>
                       <span>Notes</span>
                     </div>
-                    {data.currentUserId && data.currentUserId !== id ? (
-                      <div className="profile-stat-pill">
-                        <strong>
-                          {getFriendshipStatus(data.friendRequests, data.currentUserId, id) === "friends"
-                            ? "Connected"
-                            : "Open"}
-                        </strong>
-                        <span>Friendship</span>
-                      </div>
-                    ) : null}
                   </div>
                   {data.currentUserId === id ? (
                     <Link className="follow-btn follow-btn-edit" href="/dashboard">
@@ -282,16 +154,6 @@ export function WriterProfile({ id }: { id: string }) {
                     </Link>
                   ) : (
                     <div className="profile-contact-actions">
-                      <FriendRequestButton
-                        status={
-                          data.currentUserId
-                            ? getFriendshipStatus(data.friendRequests, data.currentUserId, id)
-                            : "none"
-                        }
-                        signedIn={Boolean(data.currentUserId)}
-                        busy={friendActionBusy}
-                        onAction={(action) => void handleFriendAction(action)}
-                      />
                       {data.currentUserId ? (
                         <Link className="profile-message-link" href={`/messages?to=${id}`}>
                           Send a message
