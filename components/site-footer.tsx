@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SocialLinks } from "@/components/social-links";
 import { Wordmark } from "@/components/brand";
+import { createClient } from "@/lib/supabase/client";
 
 function ShareQuire() {
   const [message, setMessage] = useState("");
@@ -71,6 +72,27 @@ function ShareQuire() {
 }
 
 export function SiteFooter() {
+  const [signedIn, setSignedIn] = useState(false);
+
+  // Signed-in readers write and read inside their studio, so the marketing
+  // footer steps out of the way for them.
+  useEffect(() => {
+    try {
+      const supabase = createClient();
+      void supabase.auth.getSession().then(({ data }) => {
+        setSignedIn(Boolean(data.session));
+      });
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        setSignedIn(Boolean(session));
+      });
+      return () => subscription.unsubscribe();
+    } catch (error) {
+      console.error(error);
+    }
+  }, []);
+
+  if (signedIn) return null;
+
   return (
     <footer className="site-footer">
       <div className="footer-main">
