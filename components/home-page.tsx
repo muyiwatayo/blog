@@ -6,23 +6,18 @@ import { useEffect, useMemo, useState } from "react";
 import { PostCard } from "@/components/post-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { LogoMark } from "@/components/brand";
 import { coverPhotoFor } from "@/lib/cover-photos";
 import { useSavedNotes } from "@/hooks/use-saved-notes";
 import { createClient } from "@/lib/supabase/client";
 import { demoPosts } from "@/lib/demo-posts";
-import { POST_TYPES, type Post, type Profile, formatDate, isFreshNote } from "@/lib/types";
-
-type Writer = Profile & { postCount: number };
+import { POST_TYPES, type Post, formatDate, isFreshNote } from "@/lib/types";
 
 export function HomePage() {
   const [posts, setPosts] = useState<Post[]>([]);
-  const [writers, setWriters] = useState<Writer[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All notes");
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const { savedIds, toggleSaved: updateSaved } = useSavedNotes();
 
@@ -32,36 +27,21 @@ export function HomePage() {
     async function loadContent() {
       try {
         const supabase = createClient();
-        const [userResult, postsResult, profilesResult] = await Promise.all([
+        const [userResult, postsResult] = await Promise.all([
           supabase.auth.getSession(),
           supabase
             .from("posts")
             .select("*")
             .eq("status", "published")
             .order("published_at", { ascending: false }),
-          supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(60),
         ]);
         if (userResult.error) throw userResult.error;
         if (postsResult.error) throw postsResult.error;
-        if (profilesResult.error) throw profilesResult.error;
-        const userId = userResult.data.session?.user.id || null;
 
         const loadedPosts = (postsResult.data || []) as Post[];
-        const loadedProfiles = (profilesResult.data || []) as Profile[];
-        const counts = loadedPosts.reduce<Record<string, number>>((acc, post) => {
-          acc[post.author_id] = (acc[post.author_id] || 0) + 1;
-          return acc;
-        }, {});
 
         if (active) {
           setPosts(loadedPosts);
-          setWriters(
-            loadedProfiles.map((profile) => ({
-              ...profile,
-              postCount: counts[profile.id] || 0,
-            })),
-          );
-          setCurrentUserId(userId);
         }
       } catch (error) {
         if (active) {
@@ -116,29 +96,13 @@ export function HomePage() {
       <main id="top">
         <section className="hero-section">
           <div className="hero-copy">
-            <LogoMark className="hero-mark" size={46} />
             <h1>
-              Quire
-              <svg
-                className="hero-underline"
-                viewBox="0 0 340 22"
-                fill="none"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  pathLength={1}
-                  d="M7 14C64 6 128 18 196 10s94-6 137 3"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-              </svg>
+              Essays, poems and letters <em>worth keeping</em>.
             </h1>
-            <p className="hero-intro">Essays, poems and letters worth keeping.</p>
+            <p className="hero-intro">Written slowly. Read whenever you like.</p>
             <div className="hero-actions">
               <a className="home-primary-link" href="#notes">
-                Start reading
+                Start reading <span aria-hidden="true">→</span>
               </a>
               <Link className="home-secondary-link" href="/sign-up">
                 Write with us
@@ -179,6 +143,12 @@ export function HomePage() {
               src="/photos/alt-book.jpg"
               alt=""
             />
+          </div>
+          <div className="hero-dots" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
           </div>
         </section>
 
@@ -323,76 +293,6 @@ export function HomePage() {
               {query || filter !== "All notes"
                 ? "No notes match that search. Try another phrase or format."
                 : "There are no other notes in the library yet."}
-            </p>
-          )}
-        </section>
-
-        <section className="about-section" id="about">
-          <div className="about-mark" aria-hidden="true">
-            ✳
-          </div>
-          <div>
-            <h2>A little more room to think.</h2>
-          </div>
-          <p>
-            A Nigerian startup created by Martins Odeshina, a 200-level student
-            at the University of Jos.
-          </p>
-        </section>
-
-        <section className="writers-section" id="writers">
-          <div className="writers-section-head">
-            <div>
-              <h2>Meet the writers</h2>
-            </div>
-            <Link className="text-link" href="/sign-up">
-              Join and start writing <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-          {loading ? (
-            <p className="writers-empty">Finding the writers…</p>
-          ) : loadError ? (
-            <p className="writers-empty">Writer profiles will appear when the live library is connected.</p>
-          ) : writers.length ? (
-            <div className="writers-grid">
-              {writers.filter((writer) => writer.id !== currentUserId).map((writer) => {
-                const name = writer.display_name || "Writer";
-                return (
-                  <article className="writer-card" key={writer.id}>
-                    <div className="writer-card-top">
-                      <div className="writer-avatar" aria-hidden="true">
-                        {writer.avatar_url ? (
-                          <Image
-                            src={writer.avatar_url}
-                            alt=""
-                            width={48}
-                            height={48}
-                            unoptimized
-                          />
-                        ) : (
-                          name.slice(0, 1).toUpperCase()
-                        )}
-                      </div>
-                      <div>
-                        <h3 className="writer-card-name">{name}</h3>
-                        <p className="writer-card-meta">
-                          {writer.postCount} {writer.postCount === 1 ? "note" : "notes"}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="writer-card-bio">
-                      {writer.bio || "A Quire writer making room for good ideas."}
-                    </p>
-                    <div className="writer-card-footer">
-                      <Link href={`/writers/${writer.id}`}>Read their notes ↗</Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="writers-empty">
-              Writer profiles will appear here as people join the publication.
             </p>
           )}
         </section>

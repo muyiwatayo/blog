@@ -113,8 +113,6 @@ export function SiteFooter() {
           <nav className="footer-column" aria-label="Explore Quire">
             <h2>Read</h2>
             <Link href="/#notes">Latest writing</Link>
-            <Link href="/#writers">Meet the writers</Link>
-            <Link href="/#about">About the publication</Link>
           </nav>
           <nav className="footer-column" aria-label="Your Quire account">
             <h2>Take part</h2>

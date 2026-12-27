@@ -275,6 +275,7 @@ const initialForm = {
 export function Dashboard() {
   const router = useRouter();
   const [data, setData] = useState<DashboardData | null>(null);
+  const [suggestions, setSuggestions] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
@@ -331,16 +332,28 @@ export function Dashboard() {
 
         const user = userResult.session.user;
         const displayName = getDisplayName(user.user_metadata, user.email);
-        const [profileResult, postsResult] = await Promise.all([
+        const [profileResult, postsResult, suggestionsResult] = await Promise.all([
           supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase
             .from("posts")
             .select("*")
             .eq("author_id", user.id)
             .order("created_at", { ascending: false }),
+          supabase
+            .from("profiles")
+            .select("*")
+            .neq("id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(6),
         ]);
         if (profileResult.error) throw profileResult.error;
         if (postsResult.error) throw postsResult.error;
+
+        // Suggestions are a nicety: if this query is refused the studio
+        // still opens, just without the list.
+        if (active && !suggestionsResult.error) {
+          setSuggestions((suggestionsResult.data || []) as Profile[]);
+        }
 
         const posts = await Promise.all(
           ((postsResult.data || []) as Post[]).map(async (post) => {
@@ -1297,6 +1310,43 @@ export function Dashboard() {
                 </div>
             </form>
           </section>
+
+          {suggestions.length ? (
+            <section className="dashboard-suggestions" aria-label="Suggested writers">
+              <div className="dashboard-suggestions-head">
+                <h2>Suggested for you</h2>
+              </div>
+              <ul className="dashboard-suggestions-list">
+                {suggestions.map((person) => {
+                  const name = person.display_name || "Writer";
+                  return (
+                    <li key={person.id}>
+                      <span className="suggestion-avatar" aria-hidden="true">
+                        {person.avatar_url ? (
+                          <Image
+                            src={person.avatar_url}
+                            alt=""
+                            width={44}
+                            height={44}
+                            unoptimized
+                          />
+                        ) : (
+                          name.slice(0, 1).toUpperCase()
+                        )}
+                      </span>
+                      <span className="suggestion-info">
+                        <Link href={`/writers/${person.id}`}>{name}</Link>
+                        <span>{person.bio || "A Quire writer making room for good ideas."}</span>
+                      </span>
+                      <Link className="suggestion-action" href={`/writers/${person.id}`}>
+                        View
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
 
           <section className="dashboard-library">
             <div className="dashboard-library-heading">

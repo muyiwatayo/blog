@@ -65,8 +65,6 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
 
           <nav className="header-nav" aria-label="Sections">
             <Link href="/#notes">Latest</Link>
-            <Link href="/#writers">Writers</Link>
-            <Link href="/#about">About</Link>
           </nav>
 
           <div className="header-actions">
@@ -103,8 +101,6 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
             </div>
             <div className="site-menu-links">
               <Link href="/#notes" onClick={closeMenu}><span>Latest writing</span><span aria-hidden="true">↗</span></Link>
-              <Link href="/#writers" onClick={closeMenu}><span>Meet the writers</span><span aria-hidden="true">↗</span></Link>
-              <Link href="/#about" onClick={closeMenu}><span>About Quire</span><span aria-hidden="true">↗</span></Link>
               <Link href="/sign-up" onClick={closeMenu}><span>Start writing</span><span aria-hidden="true">↗</span></Link>
               {signedIn ? (
                 <>
