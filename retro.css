@@ -366,35 +366,6 @@ textarea {
   }
 }
 
-/* ------------------------------------------------------- marquee band --- */
-
-.retro-ticker {
-  overflow: hidden;
-  border-block: 2px solid var(--ink);
-  background: var(--ink);
-}
-
-.retro-ticker-track {
-  display: flex;
-  width: max-content;
-  animation: retro-marquee 34s linear infinite;
-}
-
-.retro-ticker-track span {
-  white-space: nowrap;
-  padding: 11px 34px 11px 0;
-  font: 500 12px/1 var(--font-meta);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--paper);
-}
-
-.retro-ticker-track span::after {
-  content: " ✳";
-  color: #a5b4fc;
-  margin-left: 34px;
-}
-
 /* ----------------------------------------------------------- sections --- */
 
 .featured-section,
@@ -966,12 +937,6 @@ textarea {
   }
 }
 
-@keyframes retro-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @keyframes retro-spin {
   to {
     transform: rotate(360deg);
@@ -1014,7 +979,6 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .page-transition,
   .page-transition::before,
-  .retro-ticker-track,
   .site-menu-links a,
   .site-menu-install,
   .about-mark,

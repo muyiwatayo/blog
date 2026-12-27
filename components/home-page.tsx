@@ -182,17 +182,6 @@ export function HomePage() {
           </div>
         </section>
 
-        <div className="retro-ticker" aria-hidden="true">
-          <div className="retro-ticker-track">
-            <span>Quire — essays, poems and letters worth keeping</span>
-            <span>Written slowly, read whenever you like</span>
-            <span>A Nigerian startup · University of Jos</span>
-            <span>Quire — essays, poems and letters worth keeping</span>
-            <span>Written slowly, read whenever you like</span>
-            <span>A Nigerian startup · University of Jos</span>
-          </div>
-        </div>
-
         <section className="featured-section" id="notes">
           <div className="section-heading">
             <h2>{loadError ? "Sample writing · offline preview" : "Featured"}</h2>
