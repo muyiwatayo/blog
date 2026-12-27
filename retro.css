@@ -206,6 +206,106 @@ textarea {
 
 .header-inner {
   height: 64px;
+  gap: 14px;
+}
+
+/* Instagram-style top bar: search sits in the header itself. Desktop shows
+   the pill field; small screens collapse it to a magnifier that toggles the
+   same field open on a second row. */
+.header-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 260px;
+  min-width: 0;
+  margin-left: 6px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #efefef;
+  color: #8e8e8e;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.header-search:focus-within {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.header-search-icon {
+  flex: 0 0 auto;
+}
+
+.header-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 14px var(--font-body);
+}
+
+.header-search input::placeholder {
+  color: #8e8e8e;
+}
+
+.header-search input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.header-search-toggle {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  transition: background-color 160ms ease;
+}
+
+.header-search-toggle:hover,
+.header-search-toggle[aria-expanded="true"] {
+  background: #f2f2f2;
+}
+
+/* Small screens: the pill hides and the magnifier toggles it open as a
+   full-width row under the bar, the way Instagram's search icon behaves. */
+@media (max-width: 760px) {
+  .header-search {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+    z-index: 5;
+  }
+
+  .header-search.is-open {
+    display: flex;
+  }
+
+  .header-search-toggle {
+    display: grid;
+  }
+
+  .site-header {
+    position: sticky;
+  }
+
+  .header-inner {
+    position: relative;
+  }
 }
 
 .site-header .wordmark,

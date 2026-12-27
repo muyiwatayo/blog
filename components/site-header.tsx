@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { SocialLinks } from "@/components/social-links";
 import { LogoMark } from "@/components/brand";
@@ -13,6 +13,8 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
   const [signedIn, setSignedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     try {
@@ -52,6 +54,13 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
     setMenuOpen(false);
   }
 
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const q = searchQuery.trim();
+    setSearchOpen(false);
+    window.location.href = q ? `/?q=${encodeURIComponent(q)}#notes` : "/#notes";
+  }
+
   return (
     <>
       <header className={`site-header${hasScrolled ? " is-scrolled" : ""}`}>
@@ -63,11 +72,60 @@ export function SiteHeader({ authMode }: SiteHeaderProps = {}) {
             </span>
           </Link>
 
+          <form
+            className={`header-search${searchOpen ? " is-open" : ""}`}
+            role="search"
+            onSubmit={submitSearch}
+          >
+            <svg
+              className="header-search-icon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Search"
+              aria-label="Search notes"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+          </form>
+
           <nav className="header-nav" aria-label="Sections">
             <Link href="/#notes">Latest</Link>
           </nav>
 
           <div className="header-actions">
+            <button
+              className="header-search-toggle"
+              type="button"
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((open) => !open)}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
             <Link
               className="account-trigger"
               href={signedIn ? "/dashboard" : authMode === "sign-in" ? "/sign-up" : "/sign-in"}

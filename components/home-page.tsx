@@ -21,6 +21,13 @@ export function HomePage() {
   const [notice, setNotice] = useState("");
   const { savedIds, toggleSaved: updateSaved } = useSavedNotes();
 
+  // Header search lands on /?q=…#notes — carry the term into the library
+  // filter so the results are already narrowed when the page opens.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setQuery(q);
+  }, []);
+
   useEffect(() => {
     let active = true;
 
