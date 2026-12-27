@@ -2568,16 +2568,12 @@ summary:focus-visible {
   display: none !important;
 }
 
-.dashboard-eyebrow-row {
+.dashboard-back-row {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 10px;
-}
-
-.dashboard-eyebrow-row .eyebrow {
-  margin: 0;
 }
 
 .dashboard-home-button {

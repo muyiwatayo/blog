@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import { RevealInit } from "@/components/reveal";
 import { ServiceWorkerRegistration } from "@/components/pwa";
 import { NewNoteToast } from "@/components/new-note-toast";
+import { PageTransition } from "@/components/page-transition";
 import "../styles.css";
 import "../design-refresh.css";
 import "../substack.css";
+import "../retro.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://quire-note.vercel.app"),
@@ -62,7 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         />
       </head>
       <body>
-        {children}
+        <PageTransition>{children}</PageTransition>
         <RevealInit />
         <ServiceWorkerRegistration />
         <NewNoteToast />

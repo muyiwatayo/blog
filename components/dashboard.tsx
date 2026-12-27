@@ -1004,7 +1004,7 @@ export function Dashboard() {
                 )}
               </div>
               <div className="dashboard-profile-info">
-                <div className="dashboard-eyebrow-row">
+                <div className="dashboard-back-row">
                   <Link className="dashboard-home-button" href="/" aria-label="Back to the home page">
                     <svg
                       viewBox="0 0 24 24"

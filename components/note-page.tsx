@@ -193,7 +193,6 @@ export function NotePage({ id }: { id: string }) {
                 Click to enlarge
               </span>
             </button>
-            <p className="eyebrow">{post.post_type} · {post.category}</p>
             <h1>{post.title}</h1>
             <p className="note-excerpt">{post.excerpt}</p>
             <div className="note-byline">
