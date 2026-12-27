@@ -102,10 +102,7 @@ export function SiteFooter() {
           </Link>
           <p>Essays, poems and letters worth keeping.</p>
           <p>Written slowly. Read whenever you like.</p>
-          <p className="footer-origin">
-            A Nigerian startup created by Martins Odeshina, a 200-level student
-            at the University of Jos.
-          </p>
+          <p className="footer-origin">A Nigerian startup.</p>
           <SocialLinks />
         </div>
 

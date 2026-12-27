@@ -238,8 +238,14 @@ textarea {
 
 .account-trigger:hover,
 .site-header .account-trigger:hover,
-.home-shell .site-header .account-trigger:hover {
-  color: var(--muted);
+.home-shell .site-header .account-trigger:hover,
+.app-shell .site-header .account-trigger:hover,
+.auth-page .site-header .account-trigger:hover,
+.messages-app-shell .site-header .account-trigger:hover,
+.dashboard-app-shell .site-header .account-trigger:hover {
+  background: var(--rust) !important;
+  border-color: var(--rust) !important;
+  color: #fff !important;
 }
 
 /* auth-page account button → Instagram ghost button */
@@ -253,12 +259,14 @@ textarea {
   letter-spacing: normal;
   text-transform: none;
   box-shadow: none;
-  transition: background-color 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .auth-page .account-trigger:hover,
 .auth-card .account-trigger:hover {
-  background: #f2f2f2;
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
   transform: none;
   box-shadow: none;
 }
@@ -744,6 +752,13 @@ textarea {
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow-soft);
+}
+
+/* the layout wrapper used to carry a heavy dark drop shadow; it read as a
+   smudge beside the card, so the card keeps only its own hairline shadow */
+.auth-layout,
+.auth-page .auth-layout {
+  box-shadow: none;
 }
 
 .auth-card h1 {
