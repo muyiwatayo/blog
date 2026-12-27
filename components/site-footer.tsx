@@ -100,6 +100,7 @@ export function SiteFooter() {
           <Link className="wordmark" href="/" aria-label="Quire home">
             <Wordmark markSize={24} />
           </Link>
+          <p>Essays, poems and letters worth keeping.</p>
           <p>Written slowly. Read whenever you like.</p>
           <p className="footer-origin">
             A Nigerian startup created by Martins Odeshina, a 200-level student
